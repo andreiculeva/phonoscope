@@ -21,16 +21,16 @@ class HomeScreen(a: MainActivity) : Screen(a) {
     private val patchMonths = safe { ChronoUnit.MONTHS.between(LocalDate.parse(Build.VERSION.SECURITY_PATCH), LocalDate.now()).toInt() } ?: 0
 
     // The battery
-    private val charge = FigureView(a, 40f, false)
-    private val power = FigureView(a, 40f, true)
-    private val state = a.label("", 14.5f, Kit.regular, Kit.c.dim).oneLine()
+    private val charge = FigureView(a, 36f, false)
+    private val power = FigureView(a, 36f, true)
+    private val state = a.label("", 14.5f, Kit.regular, Kit.c.dim)
     private val level = BarView(a)
-    private val temp = FigureView(a, 25f, false)
-    private val remaining = FigureView(a, 25f, true)
+    private val temp = FigureView(a, 24f, false)
+    private val remaining = FigureView(a, 24f, true)
 
-    private val cpu = Tile(a, R.string.sec_processor, true); private val heat = Tile(a, R.string.sec_heat, true)
-    private val memory = Tile(a, R.string.sec_memory, true); private val storage = Tile(a, R.string.sec_storage, true)
-    private val network = Tile(a, R.string.sec_network, false); private val signal = Tile(a, R.string.c_signal, true)
+    private val cpu = Part(a, Section.PROCESSOR); private val heat = Part(a, Section.HEAT)
+    private val memory = Part(a, Section.MEMORY); private val storage = Part(a, Section.STORAGE)
+    private val network = Part(a, Section.NETWORK, false); private val signal = Part(a, null)
     private val briefs = HashMap<Section, TextView>()
 
     override fun build(): View {
@@ -50,13 +50,12 @@ class HomeScreen(a: MainActivity) : Screen(a) {
                 foreground = rippled(null, dpf(16f)); accessibilityDelegate = AsButton
                 setOnClickListener { a.push(SectionScreen(a, Section.BATTERY)) }
             }, side())
-            for ((x, y) in listOf((cpu to Section.PROCESSOR) to (heat to Section.HEAT), (memory to Section.MEMORY) to (storage to Section.STORAGE), (network to Section.NETWORK) to (signal to null)))
-                addView(a.row {
-                    for ((k, t) in listOf(x, y).withIndex()) {
-                        t.first.setOnClickListener { a.push(SectionScreen(a, t.second ?: if (Engine.vitals.onWifi) Section.NETWORK else Section.MOBILE)) }
-                        addView(t.first, lp(0, WRAP, 1f, l = if (k == 1) dp(6) else 0, r = if (k == 0) dp(6) else 0))
-                    }
-                }, side())
+            addView(a.card {
+                for (p in listOf(cpu, heat, memory, storage, network, signal)) {
+                    p.setOnClickListener { a.push(SectionScreen(a, p.section ?: if (Engine.vitals.onWifi) Section.NETWORK else Section.MOBILE)) }
+                    line(p)
+                }
+            }, side())
             addView(group(a.getString(R.string.more)))
             addView(a.card { for (s in REST) line(more(s)) }, side())
         }
@@ -65,13 +64,11 @@ class HomeScreen(a: MainActivity) : Screen(a) {
     private fun pair(x: View, y: View) = a.row(x, y) { gravity = Gravity.TOP; x.layoutParams = lp(0, WRAP, 1f, r = dp(6)); y.layoutParams = lp(0, WRAP, 1f, l = dp(6)) }
 
     private fun more(s: Section) = a.row {
-        val brief = a.label("", 16f, Kit.semi).oneLine().apply { gravity = Gravity.END }
+        val brief = a.label(" ", 14.5f, Kit.regular, Kit.c.dim)
         briefs[s] = brief
-        addView(a.icon(s.icon, Kit.c.accent), lp(dp(24), dp(24), r = dp(14)))
-        addView(a.label(a.getString(s.title), 16f).oneLine(), lp(WRAP, WRAP, r = dp(16)))
-        addView(brief, lp(0, WRAP, 1f))
-        setPadding(dp(16), 0, dp(16), 0)
-        minimumHeight = dp(34) + a.sp(22f)
+        addView(a.icon(s.icon, Kit.c.accent), lp(dp(24), dp(24), r = dp(16)))
+        addView(a.column(a.label(a.getString(s.title), 16f), brief) { brief.layoutParams = lp(MATCH, WRAP, t = dp(4)) }, lp(0, WRAP, 1f))
+        setPadding(dp(16), dp(12), dp(16), dp(13))
         background = rippled(); accessibilityDelegate = AsButton
         setOnClickListener { a.push(SectionScreen(a, s)) }
     }
@@ -85,10 +82,10 @@ class HomeScreen(a: MainActivity) : Screen(a) {
 
         val battery = data[Section.BATTERY].orEmpty().flatMap { it.items }.associateBy { it.id }
         battery["battery.level"].let { charge.show(a.getString(R.string.sec_battery), it) }
-        battery["battery.power"].let { power.show(it?.label ?: a.getString(R.string.b_speed_out), it) }
+        battery["battery.power"].let { power.show(a.getString(if (it != null && (if (it.num.isNaN()) v.charging else it.num > 0)) R.string.short_in else R.string.short_out), it) }
         battery["battery.status"]?.let { state.show(it.value) }
         battery["battery.temp"].let { temp.show(a.getString(R.string.temperature), it) }
-        battery["battery.left"].let { remaining.show(it?.label ?: a.getString(R.string.b_to_empty), it) }
+        battery["battery.left"].let { remaining.show(a.getString(if (v.plugged) R.string.short_full else R.string.short_left), it) }
         level.share = v.level / 100
         level.color = if (v.level <= 15 && !v.plugged) Kit.c.bad else Kit.c.trace
 
@@ -128,26 +125,33 @@ class HomeScreen(a: MainActivity) : Screen(a) {
     private companion object { val REST = listOf(Section.MOBILE, Section.SENSORS, Section.DISPLAY, Section.CAMERA, Section.SOUND, Section.BLUETOOTH, Section.LOCATION, Section.SYSTEM) }
 }
 
-/** One part of the phone in three lines and a bar, always the same size. */
+/** One part of the phone: its name and figure, a line about it, and how full it is. */
 @SuppressLint("ViewConstructor")
-class Tile(c: Context, title: Int, barred: Boolean) : LinearLayout(c) {
-    private val figure = FigureView(c, 25f, false)
-    private val sub = c.label(" ", 14f, Kit.regular, Kit.c.dim).oneLine()
-    private val bar = BarView(c).apply { visibility = if (barred) View.VISIBLE else View.INVISIBLE }
-    private val title = c.getString(title)
+class Part(c: Context, val section: Section?, barred: Boolean = true) : LinearLayout(c) {
+    private val title = c.getString(section?.title ?: R.string.c_signal)
+    private val name = c.label(title, 16f)
+    private val figure = Fit(c, 22f, Kit.semi).apply { gravity = Gravity.END }
+    private val sub = c.label(" ", 14.5f, Kit.regular, Kit.c.dim)
+    private val bar = if (barred) BarView(c) else null
+    private var last = ""
 
     init {
         orientation = VERTICAL
-        background = rounded(Kit.c.card, dpf(16f)); clipToOutline = true
-        foreground = rippled(null, dpf(16f)); accessibilityDelegate = AsButton
         setPadding(dp(16), dp(14), dp(16), dp(16))
-        addView(figure, lp(MATCH, WRAP)); addView(sub, lp(MATCH, WRAP, t = dp(5))); addView(bar, lp(MATCH, dp(6), t = dp(11)))
-        figure.show(this.title, GONE_VALUE)
+        background = rippled(); accessibilityDelegate = AsButton
+        // The name takes what it needs and the figure fits into the rest
+        addView(c.row(name, figure) { figure.layoutParams = lp(0, WRAP, 1f, l = dp(12)) }, lp(MATCH, WRAP))
+        addView(sub, lp(MATCH, WRAP, t = dp(5)))
+        bar?.let { addView(it, lp(MATCH, dp(6), t = dp(11))) }
+        show(GONE_VALUE, " ", 0f)
     }
 
     fun show(value: String, below: String, share: Float, level: Level = Level.NONE) {
-        figure.show(title, value, level); sub.show(below)
-        bar.share = share; bar.color = if (level == Level.WARN || level == Level.BAD) Kit.c.of(level) else Kit.c.trace
+        val worry = level == Level.WARN || level == Level.BAD
+        val color = if (worry) Kit.c.of(level) else Kit.c.ink
+        if ("$value$color" != last) { last = "$value$color"; figure.setTextColor(color); figure.text = Kit.figure(value, if (worry) color else Kit.c.dim) }
+        sub.show(below)
+        bar?.let { it.share = share; it.color = if (worry) Kit.c.of(level) else Kit.c.trace }
         contentDescription = "$title: $value, $below"
     }
 }

@@ -61,7 +61,7 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
             }
             options.forEachIndexed { i, (v, name) ->
                 val cell = a.label(name, 16f).apply { gravity = Gravity.CENTER; isFocusable = true; accessibilityDelegate = AsButton; setOnClickListener { if (!isSelected) { paint(i); set(v) } } }
-                cells += cell; addView(cell, lp(0, dp(48), 1f))
+                cell.minHeight = dp(48); cells += cell; addView(cell, lp(0, WRAP, 1f))
             }
             paint(options.indexOfFirst { it.first == now }.coerceAtLeast(0))
         }, lp(MATCH, WRAP, l = a.dp(16), r = a.dp(16)))

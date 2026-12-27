@@ -86,6 +86,7 @@ class KeysView(private val a: MainActivity, val ids: List<String>) : LinearLayou
         setPadding(dp(8), dp(8), dp(8), dp(16))
         val tagged = ids.any { it.startsWith("battery.") }
         for (two in ids.chunked(2)) addView(a.row {
+            gravity = android.view.Gravity.BOTTOM
             for (k in 0 until 2) {
                 val id = two.getOrNull(k)
                 if (id == null) { addView(View(a), lp(0, 1, 1f)); continue }

@@ -66,7 +66,7 @@ class SystemProbe(c: Context) : Probe(c) {
             }
             if (Build.VERSION.SDK_INT >= 30) row("sys.bioclass", R.string.o_bio_class, R.string.o_bio_class_note) {
                 val b = c.getSystemService(BiometricManager::class.java)
-                when { b.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == 0 -> s(R.string.o_bio_strong); b.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == 0 -> s(R.string.o_bio_weak); else -> s(R.string.o_bio_unset) }
+                when { b.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS -> s(R.string.o_bio_strong); b.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS -> s(R.string.o_bio_weak); else -> s(R.string.o_bio_unset) }
             }
             flag("sys.strongbox", R.string.o_strongbox, R.string.o_strongbox_note) { pm.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE) }
             row("sys.widevine", "Widevine", s(R.string.o_widevine_note)) { widevine }

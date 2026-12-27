@@ -9,8 +9,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.text.Layout
 import android.text.SpannableString
-import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.util.TypedValue
@@ -92,8 +92,28 @@ fun Context.label(text: CharSequence, size: Float, face: Typeface = Kit.regular,
     setLineSpacing(0f, 1.15f)
 }
 
-/** Never more than one line: what does not fit is cut, and nothing below it moves. */
-fun <T : TextView> T.oneLine(): T = apply { maxLines = 1; isSingleLine = true; ellipsize = TextUtils.TruncateAt.END }
+/**
+ * One line that is never cut. A value too long for its place gets smaller, and stays at that size,
+ * so that it does not grow and shrink with every reading.
+ */
+@SuppressLint("ViewConstructor")
+class Fit(c: Context, private val base: Float, face: Typeface, color: Int = Kit.c.ink) : TextView(c) {
+    private var scale = 1f
+    init {
+        typeface = face; setTextColor(color); includeFontPadding = false; fontFeatureSettings = "tnum"
+        setSingleLine(); ellipsize = null; setHorizontallyScrolling(false); textSize = base
+    }
+    override fun onMeasure(w: Int, h: Int) {
+        if (MeasureSpec.getMode(w) != MeasureSpec.UNSPECIFIED) {
+            val room = MeasureSpec.getSize(w) - paddingLeft - paddingRight
+            var tries = 0
+            while (room > 0 && scale > 0.5f && tries++ < 20 && Layout.getDesiredWidth(text, paint) > room) { scale -= 0.04f; setTextSize(TypedValue.COMPLEX_UNIT_SP, base * scale) }
+        }
+        super.onMeasure(w, h)
+    }
+    /** The line keeps the height of its full size, so that shrinking moves nothing. */
+    override fun getSuggestedMinimumHeight() = context.sp(base * 1.2f)
+}
 
 /** The surface that a group of readings sits on. */
 fun Context.card(block: LinearLayout.() -> Unit = {}) = column { background = rounded(Kit.c.card, dpf(16f)); clipToOutline = true; block() }

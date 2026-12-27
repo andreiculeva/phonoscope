@@ -37,7 +37,7 @@ abstract class Screen(val a: MainActivity) {
 
     protected fun bar(title: String, vararg actions: View): LinearLayout = a.row(
         a.iconButton(R.drawable.ic_back, R.string.back) { a.pop() },
-        a.label(title, 22f, Kit.bold).apply { setPadding(a.dp(4), 0, 0, 0); layoutParams = lp(0, WRAP, 1f); oneLine(); isAccessibilityHeading = true },
+        a.label(title, 22f, Kit.bold).apply { setPadding(a.dp(4), 0, 0, 0); layoutParams = lp(0, WRAP, 1f); isAccessibilityHeading = true },
         *actions,
     ).apply { setPadding(a.dp(8), 0, a.dp(8), 0) }
 

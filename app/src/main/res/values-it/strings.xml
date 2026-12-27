@@ -94,9 +94,9 @@
     <string name="b_estimate_note">Calcolata da come cambia la carica. Questo telefono non comunica la corrente.</string>
     <string name="b_voltage">Tensione</string>
     <string name="b_voltage_note">Una batteria al litio sta intorno a 4,4 V da carica e 3,4 V da scarica, e cala quando il telefono lavora molto.</string>
-    <string name="b_to_full">Alla carica completa</string>
+    <string name="b_to_full">Carica tra</string>
     <string name="b_to_full_note">Previsione di Android.</string>
-    <string name="b_to_empty">Alla scarica completa</string>
+    <string name="b_to_empty">Autonomia</string>
     <string name="b_to_empty_note">Previsione di Android, in base a come usi di solito il telefono.</string>
     <string name="b_pace">Alla scarica, a questo ritmo</string>
     <string name="b_pace_note">Se il telefono continuasse a consumare come nelle ultime 30 letture, con lo schermo acceso.</string>
@@ -281,6 +281,11 @@
     <string name="s_pitch">Pendenza</string>
     <string name="s_roll">Rollio</string>
     <string name="g_technical">Valori grezzi per sviluppatori</string>
+    <string name="short_in">In carica</string>
+    <string name="short_out">In scarica</string>
+    <string name="short_full">Carica tra</string>
+    <string name="short_left">Autonomia</string>
+    <string name="in_unit">%1$s, in %2$s</string>
     <string name="g_address">Indirizzi</string>
     <string name="g_traffic">Da quando il telefono è acceso</string>
     <string name="g_wifi_can">Cosa sa fare il chip Wi‑Fi</string>
@@ -605,7 +610,7 @@
     <string name="set_refresh">Leggi il telefono ogni</string>
     <string name="set_unit">Temperatura in</string>
     <string name="set_look">Aspetto</string>
-    <string name="look_auto">Come il telefono</string>
+    <string name="look_auto">Auto</string>
     <string name="look_light">Chiaro</string>
     <string name="look_dark">Scuro</string>
     <string name="set_live">Valori in tempo reale nelle notifiche</string>

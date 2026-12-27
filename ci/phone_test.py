@@ -128,6 +128,15 @@ try:
     fresh(None, 15); page("large-italian", 1); fresh("section:BATTERY", 8); page("large-italian-battery", 1)
     sh("settings put system font_scale 1.0")
 
+    # A big phone set to large type, the narrowest layout people really use: nothing may be cut
+    sh("settings put system font_scale 1.1; wm density 504"); sh("cmd overlay enable com.android.internal.systemui.navbar.threebutton", check=False)
+    time.sleep(4); sh("cmd uimode night yes", check=False)
+    fresh(None, 14); still("narrow home"); page("narrow", 2)
+    for x, n in (("BATTERY", 4), ("HEAT", 1), ("PROCESSOR", 2), ("SENSORS", 3), ("NETWORK", 2), ("DISPLAY", 1)): fresh(f"section:{x}", 8); page(f"narrow-{x.lower()}", n)
+    fresh("search", 8); sh("input text batteria"); time.sleep(4); sh("input keyevent 4"); time.sleep(1); page("narrow-search")
+    fresh("settings"); page("narrow-settings", 1)
+    sh("wm density reset; settings put system font_scale 1.0"); time.sleep(3)
+
     # A phone that does not report its current: the speed is worked out from the percentage, and says so
     sh(f"cmd locale set-app-locales {PKG} --locales en-US", check=False); sh("cmd uimode night no", check=False)
     adb("root", check=False); time.sleep(6); adb("wait-for-device")

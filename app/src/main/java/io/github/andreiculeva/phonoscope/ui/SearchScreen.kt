@@ -67,10 +67,11 @@ class SearchScreen(a: MainActivity) : Screen(a) {
         shape = now; rows.clear(); results.removeAllViews()
         results.visibility = if (hits.isEmpty()) View.GONE else View.VISIBLE
         for ((s, g, i) in hits) results.line(a.column {
-            val value = a.label(i.shown, 16f, Kit.semi, if (i.kind == Kind.ESTIMATE) Kit.c.estimate else Kit.c.ink).oneLine().apply { maxWidth = (a.resources.displayMetrics.widthPixels * 0.5f).toInt() }
+            val value = a.label(i.shown, 16f, Kit.semi, if (i.kind == Kind.ESTIMATE) Kit.c.estimate else Kit.c.ink)
             rows[i.id] = value
-            addView(a.row(a.label(i.label, 16f).oneLine(), value) { getChildAt(0).layoutParams = lp(0, WRAP, 1f, r = dp(12)) })
-            addView(a.label(a.getString(R.string.in_section, a.getString(s.title), g.title), 14f, Kit.regular, Kit.c.dim).oneLine(), lp(MATCH, WRAP, t = dp(4)))
+            addView(a.label(i.label, 16f)); addView(value, lp(MATCH, WRAP, t = dp(4)))
+            if (i.kind == Kind.ESTIMATE) addView(TagView(a).apply { show(i.kind) }, lp(WRAP, WRAP, t = dp(6)))
+            addView(a.label(a.getString(R.string.in_section, a.getString(s.title), g.title), 14f, Kit.regular, Kit.c.dim), lp(MATCH, WRAP, t = dp(6)))
             setPadding(dp(16), dp(11), dp(16), dp(12)); background = rippled(); accessibilityDelegate = AsButton
             setOnClickListener { keyboard(false); a.push(SectionScreen(a, s, i.id)) }
         })

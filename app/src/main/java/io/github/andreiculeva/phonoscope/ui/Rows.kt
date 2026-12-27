@@ -34,7 +34,7 @@ class BarView(c: Context) : View(c) {
 @SuppressLint("ViewConstructor")
 class TagView(c: Context) : TextView(c) {
     private var kind: Kind? = null
-    init { textSize = 12f; typeface = Kit.semi; includeFontPadding = false; gravity = Gravity.CENTER; setPadding(dp(8), dp(3), dp(8), dp(3)); oneLine(); show(Kind.PLAIN) }
+    init { textSize = 12f; typeface = Kit.semi; includeFontPadding = false; gravity = Gravity.CENTER; setPadding(dp(8), dp(3), dp(8), dp(3)); show(Kind.PLAIN) }
     fun show(k: Kind) {
         if (k == kind) return
         kind = k
@@ -65,18 +65,25 @@ fun Context.details(item: Item): Pair<LinearLayout, ChartView?> {
 }
 
 /**
- * One reading on one line. Its form is settled when it is made and never changes with the value:
- * a plain line, a pair of lines for long text that stays as it is, or columns for several axes.
+ * One reading. The name is always there in full. Its form is settled when it is made and never
+ * changes with the value: name and value side by side, one above the other when the value is long,
+ * or columns for several axes.
  */
 @SuppressLint("ViewConstructor")
 class RowView(c: Context, item: Item) : LinearLayout(c) {
     var item = item; private set
     private enum class Form { LINE, LONG, AXES }
-    private val form = if (item.axes != null) Form.AXES else if (item.num.isNaN() && (item.value.length > 26 || '\n' in item.value || item.value.length + item.label.length > 40)) Form.LONG else Form.LINE
+    private val name = c.label(item.label, 16f)
+    private val still = item.num.isNaN() && (item.value.length > 24 || '\n' in item.value)
+    /** Text that may run over several lines, or a figure that has to stay on one. */
+    private val value: TextView = if (still) c.label("", 16f, Kit.semi) else Fit(c, 16f, Kit.semi)
+    private val form = when {
+        item.axes != null -> Form.AXES
+        still || value.paint.measureText(item.shown) > minOf(resources.displayMetrics.widthPixels, dp(640)) * 0.44f -> Form.LONG
+        else -> Form.LINE
+    }
     private val top = LinearLayout(c)
-    private val name = c.label("", 16f).oneLine()
-    private val value = c.label("", 16f, Kit.semi)
-    private val tag = TagView(c)
+    private val badge = if (item.kind != Kind.PLAIN) TagView(c) else null
     private val mark: ImageView = c.icon(R.drawable.ic_alert).apply { scaleType = ImageView.ScaleType.FIT_CENTER; visibility = View.GONE }
     private var bar: BarView? = null
     private val cells = ArrayList<TextView>()
@@ -86,41 +93,44 @@ class RowView(c: Context, item: Item) : LinearLayout(c) {
 
     init {
         orientation = VERTICAL
-        top.setPadding(dp(16), 0, dp(16), 0)
+        top.setPadding(dp(16), dp(13), dp(16), dp(13))
+        top.minimumHeight = dp(30) + c.sp(22f)
+        if (!item.bar.isNaN()) bar = BarView(c)
         when (form) {
             Form.LINE -> {
                 top.gravity = Gravity.CENTER_VERTICAL
-                top.addView(name, lp(0, WRAP, 1f, r = dp(12)))
+                top.addView(c.column(name) {
+                    // Under the name, where it takes nothing from it
+                    badge?.let { addView(it, lp(WRAP, WRAP, t = dp(6))) }
+                    bar?.let { addView(it, lp(MATCH, dp(6), t = dp(9))) }
+                }, lp(0, WRAP, 1f, r = dp(16)))
                 top.addView(mark, lp(dp(18), dp(18), r = dp(6)))
-                if (item.kind != Kind.PLAIN) top.addView(tag, lp(WRAP, WRAP, r = dp(8)))
-                if (!item.bar.isNaN()) bar = BarView(c).also { top.addView(it, lp(dp(64), dp(6), r = dp(12))) }
-                value.gravity = Gravity.END; value.oneLine(); value.maxWidth = (resources.displayMetrics.widthPixels * 0.56f).toInt()
-                // Bars line up only if the figures after them take the same room
-                if (bar != null) value.minWidth = c.sp(74f)
+                value.gravity = Gravity.END
                 top.addView(value, lp(WRAP, WRAP))
-                addView(top, lp(MATCH, dp(30) + c.sp(22f)))
             }
             Form.LONG -> {
                 top.orientation = VERTICAL
-                top.setPadding(dp(16), dp(13), dp(16), dp(13))
-                top.addView(name, lp(MATCH, WRAP)); value.setLineSpacing(0f, 1.25f)
-                top.addView(value, lp(MATCH, WRAP, t = dp(5)))
-                addView(top, lp(MATCH, WRAP))
+                top.addView(name, lp(MATCH, WRAP))
+                if (still) value.setLineSpacing(0f, 1.25f)
+                top.addView(c.row(mark, value) { mark.layoutParams = lp(dp(18), dp(18), r = dp(6)); value.layoutParams = lp(0, WRAP, 1f) }, lp(MATCH, WRAP, t = dp(6)))
+                badge?.let { top.addView(it, lp(WRAP, WRAP, t = dp(8))) }
+                bar?.let { top.addView(it, lp(MATCH, dp(6), t = dp(9))) }
             }
             Form.AXES -> {
                 top.orientation = VERTICAL
-                top.setPadding(dp(16), dp(12), dp(16), dp(13))
-                top.addView(c.row(name, c.label(item.unit, 14f, Kit.regular, Kit.c.dim)) { name.layoutParams = lp(0, WRAP, 1f) }, lp(MATCH, WRAP))
+                top.addView(name, lp(MATCH, WRAP))
                 for (three in item.axes!!.chunked(3)) top.addView(c.row {
                     for (k in 0 until 3) {
                         val a = three.getOrNull(k)
-                        addView(c.label(a?.first.orEmpty(), 14f, Kit.regular, Kit.c.dim), lp(WRAP, WRAP, r = dp(6)))
-                        addView(c.label("", 16f, Kit.semi).oneLine().also { if (a != null) cells += it }, lp(0, WRAP, 1f))
+                        val v = Fit(c, 16f, Kit.semi)
+                        if (a != null) cells += v
+                        addView(c.column(c.label(a?.first.orEmpty(), 14f, Kit.regular, Kit.c.dim), v) { v.layoutParams = lp(MATCH, WRAP, t = dp(3)) }, lp(0, WRAP, 1f, r = dp(8)))
                     }
-                }, lp(MATCH, WRAP, t = dp(7)))
-                addView(top, lp(MATCH, WRAP))
+                }, lp(MATCH, WRAP, t = dp(9)))
+                if (item.unit.isNotEmpty()) name.text = c.getString(R.string.in_unit, item.label, item.unit)
             }
         }
+        addView(top, lp(MATCH, WRAP))
         bind(item)
         if (opens) { top.background = rippled(); top.setOnClickListener { toggle() }; top.accessibilityDelegate = AsButton }
         // Values are there to be copied into searches and messages
@@ -129,16 +139,21 @@ class RowView(c: Context, item: Item) : LinearLayout(c) {
 
     fun bind(i: Item) {
         item = i
-        name.show(i.label)
-        if (form == Form.AXES) i.axes?.forEachIndexed { k, (_, v) -> cells.getOrNull(k)?.show(v) } else value.show(i.shown)
+        if (form == Form.AXES) i.axes?.forEachIndexed { k, (_, v) -> cells.getOrNull(k)?.show(v) } else { name.show(i.label); put(i.shown) }
         val worry = i.level == Level.WARN || i.level == Level.BAD
         value.setTextColor(if (worry) Kit.c.of(i.level) else if (i.kind == Kind.ESTIMATE) Kit.c.estimate else Kit.c.ink)
         mark.visibility = if (worry) View.VISIBLE else View.GONE
         if (worry) mark.imageTintList = ColorStateList.valueOf(Kit.c.of(i.level))
-        tag.show(i.kind)
-        bar?.let { it.share = i.bar }
+        badge?.show(i.kind)
+        bar?.share = i.bar
         top.contentDescription = "${i.label}: ${i.shown}" + if (i.kind == Kind.ESTIMATE) ", ${context.getString(R.string.tag_estimate)}" else ""
         chart?.let { it.fmt = i.fmt ?: it.fmt; it.invalidate() }
+    }
+
+    private fun put(s: String) {
+        value.show(s)
+        // Room once taken is kept: a name must not break differently because a figure lost a digit
+        if (form == Form.LINE) { val w = Math.ceil(value.paint.measureText(s).toDouble()).toInt() + 1; if (w > value.minWidth) value.minWidth = w }
     }
 
     /** Keeps the line and says that there is no value at the moment. */
@@ -168,8 +183,8 @@ class AskView(a: MainActivity, item: Item) : LinearLayout(a) {
 /** A number to be read from across the table: what it is, how much, and whether it is real. */
 @SuppressLint("ViewConstructor")
 class FigureView(c: Context, size: Float, tagged: Boolean) : LinearLayout(c) {
-    private val name = c.label("", 14.5f, Kit.regular, Kit.c.dim).oneLine()
-    private val value = c.label("", size, Kit.semi).oneLine()
+    private val name = c.label("", 14.5f, Kit.regular, Kit.c.dim)
+    private val value = Fit(c, size, Kit.semi)
     private val tag = if (tagged) TagView(c) else null
     private var last = ""
 
