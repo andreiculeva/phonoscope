@@ -9,6 +9,11 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.text.SpannableString
+import android.text.TextUtils
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -17,19 +22,20 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import io.github.andreiculeva.phonoscope.core.Level
 
-/** The pink of heart-monitor paper, the green of scrubs, ink. */
 class Palette(
-    val ground: Int, val paper: Int, val fine: Int, val coarse: Int, val ink: Int, val dim: Int, val line: Int,
-    val trace: Int, val trace2: Int, val accent: Int, val tissue: Int, val warn: Int, val bad: Int, val onAccent: Int,
+    /** Behind everything, and the surface that readings sit on. */
+    val ground: Int, val card: Int,
+    val ink: Int, val dim: Int, val line: Int,
+    val accent: Int, val onAccent: Int, val trace: Int, val trace2: Int, val track: Int,
+    /** Only ever used for values that were worked out and not measured. */
+    val estimate: Int, val warn: Int, val bad: Int,
 ) {
-    fun of(l: Level) = when (l) { Level.WARN -> warn; Level.BAD -> bad; else -> trace }
+    fun of(l: Level) = when (l) { Level.WARN -> warn; Level.BAD -> bad; else -> accent }
 
     companion object {
         private fun h(s: Long) = (0xFF000000 or s).toInt()
-        val LIGHT = Palette(h(0xF6F8F7), h(0xFDEDEB), h(0xF9DAD6), h(0xF1BBB5), h(0x10262C), h(0x50656C), h(0xDDE5E3),
-            h(0x008266), h(0x4452C4), h(0x00715A), h(0xD0E8E1), h(0xA85800), h(0xC0281A), Color.WHITE)
-        val DARK = Palette(h(0x0E1A1F), h(0x14282F), h(0x1A333B), h(0x2A4A53), h(0xEAF2F0), h(0x9CB1B6), h(0x22363D),
-            h(0x1FA68F), h(0x8B93F2), h(0x4FCDB5), h(0x1B4145), h(0xF0A23A), h(0xFF7665), h(0x0E1A1F))
+        val LIGHT = Palette(h(0xEEF2F2), h(0xFFFFFF), h(0x0F1B1F), h(0x55666C), h(0xE3E9E9), h(0x007A5A), Color.WHITE, h(0x00805F), h(0x2B62C4), h(0xD9E4E1), h(0x5A48C8), h(0x9A5200), h(0xBE2A1C))
+        val DARK = Palette(h(0x0A1012), h(0x162024), h(0xEEF3F3), h(0x9DADB2), h(0x26333A), h(0x35C79F), h(0x06231B), h(0x1FA37F), h(0x5B93F0), h(0x25363A), h(0xA99CFF), h(0xF2A640), h(0xFF7A68))
     }
 }
 
@@ -42,20 +48,32 @@ object Kit {
         private set
     lateinit var bold: Typeface
         private set
-    /** Narrow figures, so that long readings fit at a size worth reading. */
-    lateinit var figures: Typeface
-        private set
 
     fun init(x: Context) {
         c = if (x.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES) Palette.DARK else Palette.LIGHT
         if (::regular.isInitialized) return
-        fun face(file: String, w: Int) = Typeface.Builder(x.assets, "fonts/$file").setFontVariationSettings("'wght' $w").setWeight(w).build() ?: Typeface.DEFAULT
-        regular = face("sofia.ttf", 420)
-        semi = face("sofia.ttf", 620)
-        bold = face("sofia.ttf", 760)
-        figures = face("sofia_extra_condensed.ttf", 700)
+        fun face(w: Int) = Typeface.Builder(x.assets, "fonts/public_sans.ttf").setFontVariationSettings("'wght' $w").setWeight(w).build() ?: Typeface.DEFAULT
+        regular = face(400); semi = face(600); bold = face(700)
+    }
+
+    /** The digits large and what they count small, so that the number is what the eye finds. */
+    fun figure(s: String, unit: Int = c.dim): CharSequence {
+        if (s.none { it.isDigit() }) return SpannableString(s).apply { setSpan(RelativeSizeSpan(0.7f), 0, length, 0) }
+        val out = SpannableString(s)
+        var i = 0
+        while (i < s.length) {
+            if (s[i].isLetter() || s[i] in "°%/²") {
+                val from = i
+                while (i < s.length && (s[i].isLetter() || s[i] in "°%/²")) i++
+                out.setSpan(RelativeSizeSpan(0.62f), from, i, 0); out.setSpan(ForegroundColorSpan(unit), from, i, 0)
+            } else i++
+        }
+        return out
     }
 }
+
+/** Height for one line of text of this size at the reader's text size. */
+fun Context.sp(v: Float): Int = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, resources.displayMetrics).toInt()
 
 fun Context.dp(v: Float): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 fun Context.dp(v: Int): Int = dp(v.toFloat())
@@ -73,6 +91,14 @@ fun Context.label(text: CharSequence, size: Float, face: Typeface = Kit.regular,
     fontFeatureSettings = "tnum"
     setLineSpacing(0f, 1.15f)
 }
+
+/** Never more than one line: what does not fit is cut, and nothing below it moves. */
+fun <T : TextView> T.oneLine(): T = apply { maxLines = 1; isSingleLine = true; ellipsize = TextUtils.TruncateAt.END }
+
+/** The surface that a group of readings sits on. */
+fun Context.card(block: LinearLayout.() -> Unit = {}) = column { background = rounded(Kit.c.card, dpf(16f)); clipToOutline = true; block() }
+
+fun Context.divider() = View(this).apply { setBackgroundColor(Kit.c.line) }
 
 fun TextView.show(s: CharSequence) { if (text.toString() != s.toString()) text = s }
 

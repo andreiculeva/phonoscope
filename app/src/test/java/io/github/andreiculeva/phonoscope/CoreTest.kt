@@ -111,9 +111,14 @@ class UnitsTest {
 
     @Test fun numbers() {
         assertEquals("31.4 °C", Units.temp(31.4f)); assertEquals("−2.10", Units.f(-2.1f, 2)); assertEquals("0", Units.f(-0.2f))
-        assertEquals("2.10 W", Units.watts(-2.1f)); assertEquals("18.4 W", Units.watts(18.42f)); assertEquals("7.60 GB", Units.mem(8_160_437_862)); assertEquals("256 GB", Units.disk(256_000_000_000))
-        assertEquals("0 B/s", Units.rate(0f)); assertEquals("1.20 MB/s", Units.rate(1_200_000f)); assertEquals("4 h 12 min", Units.span(15_120_000)); assertEquals("30 min", Units.span(1_800_000)); assertEquals("999 MB", Units.disk(999_000_000))
+        assertEquals("2.10 W", Units.watts(-2.1f)); assertEquals("18.4 W", Units.watts(18.42f)); assertEquals("7.6 GB", Units.mem(8_160_437_862)); assertEquals("256 GB", Units.disk(256_000_000_000))
+        assertEquals("0 kB/s", Units.rate(0f)); assertEquals("19 kB/s", Units.rate(18_900f)); assertEquals("0.56 GHz", Units.mhz(556f)); assertEquals("1.2 MB/s", Units.rate(1_200_000f)); assertEquals("4 h 12 min", Units.span(15_120_000)); assertEquals("30 min", Units.span(1_800_000)); assertEquals("999 MB", Units.disk(999_000_000))
         Units.fahrenheit = true; assertEquals("88.5 °F", Units.temp(31.4f))
+    }
+
+    @Test fun `an estimate says so`() {
+        assertEquals("≈ 4.5 W", Item("x", "Speed", "4.5 W", kind = Kind.ESTIMATE).shown); assertEquals("4.50 W", Item("x", "Speed", "4.50 W", kind = Kind.MEASURED).shown)
+        assertEquals("–", Item("x", "Left", "–", kind = Kind.ESTIMATE).shown)
     }
 
     @Test fun `a comma in Italian`() { Locale.setDefault(Locale.ITALY); assertEquals("31,4 °C", Units.temp(31.4f)) }

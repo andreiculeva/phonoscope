@@ -60,8 +60,8 @@ class NetworkProbe(c: Context) : Probe(c) {
             flag("net.valid", R.string.n_valid, R.string.n_valid_note) { n?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) }
             flag("net.metered", R.string.n_metered) { if (n == null) null else cm.isActiveNetworkMetered }
             flag("net.vpn", R.string.n_vpn) { n?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) }
-            row("net.estdown", R.string.n_est_down, R.string.n_est_note) { n?.linkDownstreamBandwidthKbps?.takeIf { it > 0 }?.let { mbit(it / 1000f) } }
-            row("net.estup", R.string.n_est_up, R.string.n_est_note) { n?.linkUpstreamBandwidthKbps?.takeIf { it > 0 }?.let { mbit(it / 1000f) } }
+            row("net.estdown", R.string.n_est_down, R.string.n_est_note, est = true) { n?.linkDownstreamBandwidthKbps?.takeIf { it > 0 }?.let { mbit(it / 1000f) } }
+            row("net.estup", R.string.n_est_up, R.string.n_est_note, est = true) { n?.linkUpstreamBandwidthKbps?.takeIf { it > 0 }?.let { mbit(it / 1000f) } }
         }
         group("Wi‑Fi") {
             val w = wifi

@@ -60,6 +60,16 @@ def expect(*words):
     for w in words:
         if w not in seen: problems.append(f"'{w}' was expected on this page:\n{seen}"); shot("unexpected")
 
+def still(where):
+    """Values change, their places must not."""
+    def places(): return {n.get("content-desc").split(":")[0]: n.get("bounds") for n in nodes() if ":" in n.get("content-desc", "")}
+    first = places()
+    for _ in range(3):
+        time.sleep(2)
+        for k, b in places().items():
+            if k in first and first[k] != b: problems.append(f"{where}: '{k}' moved from {first[k]} to {b}")
+    print("still:", where, len(first), "readings", flush=True)
+
 def healthy(where):
     log = adb("logcat", "-d", "-b", "crash", check=False)
     if PKG in log: open(f"{OUT}/crash.txt", "w").write(log); raise RuntimeError(f"crashed at {where}:\n{log[-4000:]}")
@@ -77,15 +87,17 @@ try:
     sh("dumpsys battery unplug; dumpsys battery set level 78; dumpsys battery set temp 314", check=False)
 
     sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(25)
-    expect("Phonoscope", "Discharging speed"); page("home", 3)
-    expect("Everything")
+    expect("Phonoscope", "Discharging speed", "Measured", "Processor", "Storage"); still("home"); page("home", 1)
 
     for s in SECTIONS:
-        fresh(f"section:{s}", 7)
+        fresh(f"section:{s}", 9)
+        if s in ("BATTERY", "PROCESSOR", "NETWORK", "SENSORS", "DISPLAY"): still(s)
         page(s.lower(), 2 if s in ("BATTERY", "PROCESSOR", "SENSORS", "SYSTEM", "CAMERA") else 1)
 
     # A reading opens and explains itself
     fresh("section:BATTERY", 12); tap(next(t for t in texts() if t.startswith("Voltage"))); page("battery-open")
+
+    fresh("section:BATTERY", 40); tap(next(t for t in texts() if t.startswith("Temperature") or t.startswith("Battery temperature"))); time.sleep(2); page("battery-temperature")
 
     # The unlock, the way a computer does it
     fresh("unlock"); page("unlock", 1)
@@ -124,7 +136,7 @@ try:
     adb("push", "power.xml", f"{d}/shared_prefs/power.xml"); sh(f"chown $(stat -c %u:%g {d}) {d}/shared_prefs/power.xml && restorecon {d}/shared_prefs/power.xml")
     sh("dumpsys battery unplug; dumpsys battery set level 64"); fresh(None, 10); page("no-current")
     for level in (63, 62, 61): sh(f"dumpsys battery set level {level}"); time.sleep(12)
-    expect("estimate"); page("estimate"); go("section:BATTERY", 3); expect("Discharging speed, estimate"); page("estimate-battery")
+    expect("Estimate"); page("estimate"); go("section:BATTERY", 3); expect("Estimate"); page("estimate-battery", 1)
     sh("dumpsys battery reset")
 
     # Turned on its side

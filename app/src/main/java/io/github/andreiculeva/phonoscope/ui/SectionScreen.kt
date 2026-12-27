@@ -1,5 +1,6 @@
 package io.github.andreiculeva.phonoscope.ui
 
+import android.annotation.SuppressLint
 import android.view.View
 import android.widget.LinearLayout
 import io.github.andreiculeva.phonoscope.MainActivity
@@ -10,43 +11,115 @@ import io.github.andreiculeva.phonoscope.core.*
 class SectionScreen(a: MainActivity, private val section: Section, private var find: String? = null) : Screen(a) {
     override val route = "section:${section.name}"
     override val sections = setOf(section)
+    private lateinit var head: LinearLayout
     private lateinit var body: LinearLayout
-    private val strips = ArrayList<StripBlock>()
+    private var keys: KeysView? = null
     private val rows = LinkedHashMap<String, RowView>()
-    private var shape = ""
+    /** Every line this page has shown, in order. A line that was here once keeps its place. */
+    private val seen = LinkedHashMap<String, ArrayList<Item>>()
 
     override fun build(): View = page(bar(a.getString(section.title))) {
-        for (id in section.strips) StripBlock(a, id, true, onClick = null).also { it.visibility = View.GONE; strips += it; addView(it, lp(MATCH, WRAP, b = dp(8))) }
-        body = a.column()
-        addView(body, lp(MATCH, WRAP))
+        head = a.column(); body = a.column()
+        addView(head); addView(body)
+        addView(words(a.getString(R.string.press_hint)), lp(MATCH, WRAP, t = dp(20)))
     }
 
     override fun update() {
         val groups = Engine.data[section] ?: return
         val items = groups.flatMap { it.items }.associateBy { it.id }
-        strips.forEach { b -> b.update { items[it] } }
-        val now = groups.joinToString("\n") { g -> g.title + g.items.joinToString(",") { it.id } }
-        if (now != shape) rebuild(groups, now) else for ((id, r) in rows) items[id]?.let { r.bind(it) }
+        val top = section.keys.filter { it in items || keys?.ids?.contains(it) == true }
+        if (top.isNotEmpty() && keys?.ids != top) { head.removeAllViews(); keys = KeysView(a, top).also { head.addView(it, side()) } }
+        keys?.update(items)
+
+        if (merge(groups, items, top.toSet())) rebuild()
+        for ((id, r) in rows) items[id]?.let { r.bind(it) } ?: r.blank()
+
         find?.let { id ->
             find = null
+            if (id in top) { keys?.select(id); keys?.update(items); return }
             val r = rows[id] ?: return
             if (r.opens) r.toggle(true)
             scroll.post { var y = 0; var v: View = r; while (v !== scroll) { y += v.top; v = v.parent as View }; scroll.smoothScrollTo(0, (y - a.dp(90)).coerceAtLeast(0)) }
         }
     }
 
-    private fun rebuild(groups: List<Group>, now: String) {
-        val open = rows.filterValues { it.isOpen }.keys.toSet()
-        shape = now
-        body.removeAllViews(); rows.clear()
+    /** Adds what is new at the place where it belongs. True when the page has to be laid out again. */
+    private fun merge(groups: List<Group>, items: Map<String, Item>, top: Set<String>): Boolean {
+        var changed = false
         for (g in groups) {
-            body.addView(heading(g.title))
-            for (i in g.items) {
-                if (i.ask != null) { body.addView(AskView(a, i)); continue }
-                val r = RowView(a, i)
-                if (i.id in open) r.toggle(true)
-                rows[i.id] = r; body.addView(r, lp(MATCH, WRAP))
-            }
+            val fresh = g.items.filter { it.id !in top }
+            if (fresh.isEmpty()) continue
+            val old = seen.getOrPut(g.title) { changed = true; ArrayList() }
+            var at = 0
+            for (i in fresh) { val k = old.indexOfFirst { it.id == i.id }; if (k >= 0) at = k + 1 else { old.add(at++, i); changed = true } }
+        }
+        // Offers leave when they are taken, and so does a line that moved up to the top
+        for (l in seen.values) if (l.removeAll { (it.ask != null && it.id !in items) || it.id in top }) changed = true
+        return changed
+    }
+
+    private fun rebuild() {
+        val open = rows.filterValues { it.isOpen }.keys.toSet()
+        body.removeAllViews(); rows.clear()
+        for ((title, items) in seen) {
+            if (items.isEmpty()) continue
+            body.addView(group(title))
+            body.addView(a.card {
+                for (i in items) line(if (i.ask != null) AskView(a, i) else RowView(a, i).also { r -> rows[i.id] = r; if (i.id in open) r.toggle(true) })
+            }, side())
         }
     }
+}
+
+/** The numbers that matter most, and one graph for the one that is chosen. */
+@SuppressLint("ViewConstructor")
+class KeysView(private val a: MainActivity, val ids: List<String>) : LinearLayout(a) {
+    private val figures = LinkedHashMap<String, FigureView>()
+    private val chart = ChartView(a)
+    private val note = a.label("", 15f, Kit.regular, Kit.c.dim).apply { setLineSpacing(0f, 1.3f) }
+    private val pair = ids == listOf("net.down", "net.up")
+    private var chosen = ""
+
+    init {
+        orientation = VERTICAL
+        background = rounded(Kit.c.card, dpf(16f)); clipToOutline = true
+        setPadding(dp(8), dp(8), dp(8), dp(16))
+        val tagged = ids.any { it.startsWith("battery.") }
+        for (two in ids.chunked(2)) addView(a.row {
+            for (k in 0 until 2) {
+                val id = two.getOrNull(k)
+                if (id == null) { addView(View(a), lp(0, 1, 1f)); continue }
+                val f = FigureView(a, 25f, tagged).apply { setPadding(dp(8), dp(8), dp(8), dp(10)); isFocusable = true; accessibilityDelegate = AsButton }
+                figures[id] = f; addView(f, lp(0, WRAP, 1f))
+                if (!pair) f.setOnClickListener { select(id); update(now) }
+            }
+        })
+        addView(chart, lp(MATCH, WRAP, l = dp(8), t = dp(12), r = dp(8)))
+        addView(note, lp(MATCH, WRAP, l = dp(8), t = dp(12), r = dp(8)))
+        if (pair) chart.ids = ids
+    }
+
+    private var now: Map<String, Item> = emptyMap()
+
+    fun select(id: String) {
+        chosen = id
+        for ((k, f) in figures) { f.isSelected = k == id; f.background = rippled(if (k == id && figures.size > 1) rounded(Kit.c.ground, dpf(10f)) else null, dpf(10f)) }
+    }
+
+    fun update(items: Map<String, Item>) {
+        now = items
+        for ((id, f) in figures) { val i = items[id]; f.show((if (pair) (if (id == ids[0]) "● " else "○ ") else "") + (i?.label ?: names[id].orEmpty()), i); if (i != null) names[id] = i.label }
+        if (!pair && chosen.isEmpty()) select(ids.firstOrNull { items[it]?.num?.isNaN() == false } ?: ids[0])
+        val i = items[if (pair) ids[0] else chosen]
+        note.show(i?.note.orEmpty()); note.visibility = if (i?.note == null) View.GONE else View.VISIBLE
+        val plotted = pair || i == null || !i.num.isNaN()
+        chart.visibility = if (plotted) View.VISIBLE else View.GONE
+        if (!pair) chart.ids = listOf(chosen)
+        if (pair) chart.names = ids.map { items[it]?.label.orEmpty() }
+        i?.fmt?.let { chart.fmt = it }
+        chart.estimate = i?.kind == Kind.ESTIMATE
+        chart.invalidate()
+    }
+
+    private val names = HashMap<String, String>()
 }

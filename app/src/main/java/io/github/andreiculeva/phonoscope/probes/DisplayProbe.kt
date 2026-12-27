@@ -49,7 +49,7 @@ class DisplayProbe(c: Context) : Probe(c), Choreographer.FrameCallback {
         group(R.string.g_panel) {
             row("display.res", R.string.y_res) { "${mode.physicalWidth} × ${mode.physicalHeight}" }
             row("display.used", R.string.y_used) { Point().also { d.getRealSize(it) }.let { if (minOf(it.x, it.y) != minOf(mode.physicalWidth, mode.physicalHeight)) "${it.x} × ${it.y}" else null } }
-            row("display.size", R.string.y_size, R.string.y_size_note) { "≈ ${Units.f(hypot(m.widthPixels / m.xdpi, m.heightPixels / m.ydpi), 1)}\"" }
+            row("display.size", R.string.y_size, R.string.y_size_note, est = true) { "${Units.f(hypot(m.widthPixels / m.xdpi, m.heightPixels / m.ydpi), 1)}\"" }
             row("display.ppi", R.string.y_ppi) { "${Units.f((m.xdpi + m.ydpi) / 2)} ppi" }
             row("display.modes", R.string.y_modes) { d.supportedModes.map { it.refreshRate }.distinctBy { Math.round(it) }.sorted().joinToString { Units.f(it) } + " Hz" }
             row("display.hdr", "HDR") {

@@ -85,6 +85,7 @@ class HeatProbe(c: Context) : Probe(c) {
 
     override fun vitals(v: Vitals) {
         v.thermalStatus = status
+        v.headroom = headroom
         hottest?.let { v.hottest = it.celsius; v.hottestName = it.name }
     }
 

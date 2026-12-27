@@ -22,8 +22,6 @@
     <string name="collapsed">collapsed</string>
     <string name="copied">Copied</string>
     <string name="estimate">estimate</string>
-    <string name="everything">Everything</string>
-    <string name="strip_hint">The last 2 minutes. Slide a finger along it to read values.</string>
     <string name="in_section">%1$s, %2$s</string>
     <string name="search_hint">Find any reading</string>
     <string name="search_all">Search all %d readings by name or value.</string>
@@ -83,21 +81,18 @@
     <string name="b_not_charging">Plugged in, not charging</string>
     <string name="b_speed_in">Charging speed</string>
     <string name="b_speed_out">Discharging speed</string>
-    <string name="b_speed_in_est">Charging speed, estimate</string>
-    <string name="b_speed_out_est">Discharging speed, estimate</string>
     <string name="b_speed_idle">Holding its charge</string>
     <string name="b_speed_wait">Working it out</string>
-    <string name="b_speed_note">Measured by the phone: current times voltage, at the battery. While charging, the phone uses some of the charger’s power itself, so less arrives here than the charger delivers. Phones with a split battery may show half.</string>
-    <string name="b_speed_note_counter">An estimate. This phone does not report its current, so this comes from how fast the charge counter moves.</string>
-    <string name="b_speed_note_level">An estimate. This phone does not report its current, so this comes from how long each percent takes.</string>
-    <string name="b_speed_note_prediction" formatted="false">A rough estimate. This phone does not report its current, so this comes from the time Android thinks is left. It gets better once the charge has moved by 2%.</string>
+    <string name="b_speed_note">Measured by the phone at the battery: current times voltage. Phones with a split battery may show half.</string>
+    <string name="b_speed_note_counter">This phone does not report its current. The app works this out from how fast the charge counter moves.</string>
+    <string name="b_speed_note_level">This phone does not report its current. The app works this out from how long each percent takes.</string>
+    <string name="b_speed_note_prediction" formatted="false">This phone does not report its current. For now this comes from the time Android thinks is left. It gets better once the charge has moved by 2%.</string>
     <string name="b_speed_note_none" formatted="false">This phone does not report its current. An estimate appears once the charge has moved by 2%.</string>
     <string name="b_temp">Battery temperature</string>
     <string name="b_temp_note">20 to 35 °C is comfortable. Above 40 °C the battery ages faster, and above 45 °C most phones stop charging.</string>
     <string name="b_current">Current</string>
-    <string name="b_current_est">Current, estimate</string>
     <string name="b_current_note">Above zero the battery fills, below zero it empties.</string>
-    <string name="b_estimate_note">An estimate, worked out from how the charge changes. This phone does not report its current.</string>
+    <string name="b_estimate_note">Worked out from how the charge changes. This phone does not report its current.</string>
     <string name="b_voltage">Voltage</string>
     <string name="b_voltage_note">A lithium battery sits near 4.4 V when full and 3.4 V when empty, and dips while the phone works hard.</string>
     <string name="b_to_full">Until full</string>
@@ -130,8 +125,8 @@
     <string name="b_h_cold">Too cold</string>
     <string name="b_soh">Capacity left</string>
     <string name="b_soh_note" formatted="false">Reported by the battery itself, compared with when it was new. Below 80% it is worn.</string>
-    <string name="b_wear">Capacity left, estimate</string>
-    <string name="b_wear_note" formatted="false">An estimate: what a full charge holds today against the maker’s figure. Most accurate when the phone is nearly full. Below 80% the battery is worn.</string>
+    <string name="b_wear">Capacity left</string>
+    <string name="b_wear_note" formatted="false">What a full charge holds today against the maker’s figure. Most accurate when the phone is nearly full. Below 80% the battery is worn.</string>
     <string name="b_cycles">Charge cycles</string>
     <string name="b_cycles_note" formatted="false">One cycle is 100% used, in one go or in parts. Most batteries are made for 500 to 1,000, newer ones for more.</string>
     <string name="b_made">Made on</string>
@@ -143,7 +138,7 @@
     <string name="b_design_note">The figure the maker wrote into the phone.</string>
     <string name="b_learned">Learned by Android</string>
     <string name="b_learned_note">Measured by Android over the last long charge.</string>
-    <string name="b_fullnow">Full charge today, estimate</string>
+    <string name="b_fullnow">Full charge today</string>
     <string name="b_fullnow_note">Worked out from what is in the battery now and its percentage.</string>
     <string name="b_energy">Energy in it now</string>
     <string name="b_rail_note">Measured by a meter in the phone’s power supply. The name is the maker’s own.</string>
@@ -207,7 +202,6 @@
     <string name="p_vulkan">Vulkan</string>
     <string name="p_texture">Largest texture</string>
     <string name="p_extensions">Extensions</string>
-    <string name="p_brief">%d cores</string>
     <string name="g_memory_total">Size</string>
     <string name="g_memory_use">What it is used for</string>
     <string name="g_swap">Compressed memory</string>
@@ -258,14 +252,36 @@
     <string name="d_kind">Kind of chip</string>
     <string name="d_removable">Removable</string>
     <string name="d_brief">%s free</string>
-    <string name="b_short_in_est">Charging, estimate</string>
-    <string name="b_short_out_est">Discharging, estimate</string>
-    <string name="home_cpu">Processor clock</string>
-    <string name="home_memory">Memory in use</string>
     <string name="g_more_battery">More about the battery</string>
     <string name="ask_battery">Hidden battery details</string>
     <string name="ask_battery_why">Android keeps the capacity it measured, the day the battery was made and its first use to itself. A computer can unlock them where the phone has them.</string>
     <string name="see_temperatures">See the temperatures</string>
+    <string name="tag_estimate">Estimate</string>
+    <string name="tag_measured">Measured</string>
+    <string name="now">now</string>
+    <string name="minutes_ago">2 min ago</string>
+    <string name="more">More</string>
+    <string name="temperature">Temperature</string>
+    <string name="press_hint">Press a reading to see what it means and how it moved. Press and hold to copy it.</string>
+    <string name="clock_hidden">Clock hidden by Android</string>
+    <string name="cores_up_to">%1$d cores, up to %2$s</string>
+    <string name="hottest">Hottest: %s</string>
+    <string name="of_heat_limit">of its heat limit</string>
+    <string name="used_of">used of %s</string>
+    <string name="free_of">free of %s</string>
+    <string name="upload">Upload %s</string>
+    <string name="q0">very weak</string>
+    <string name="q1">weak</string>
+    <string name="q2">fair</string>
+    <string name="q3">good</string>
+    <string name="q4">excellent</string>
+    <string name="b_left_note">If you go on like this. While charging, and when it knows better, this is Android’s own prediction.</string>
+    <string name="b_android_full">Until full, says Android</string>
+    <string name="b_android_empty">Until empty, says Android</string>
+    <string name="s_compass">Compass</string>
+    <string name="s_pitch">Tilt</string>
+    <string name="s_roll">Roll</string>
+    <string name="g_technical">Raw values for developers</string>
     <string name="g_address">Addresses</string>
     <string name="g_traffic">Since the phone was turned on</string>
     <string name="g_wifi_can">What the Wi‑Fi chip can do</string>
@@ -355,8 +371,8 @@
     <string name="s_wakeup">%s, also when asleep</string>
     <string name="s_near">Something near</string>
     <string name="s_far">Nothing near</string>
-    <string name="s_altitude">Altitude, estimate</string>
-    <string name="s_altitude_note">An estimate from air pressure. The weather can shift it by over 100 m.</string>
+    <string name="s_altitude">Altitude</string>
+    <string name="s_altitude_note">Worked out from air pressure. The weather can shift it by over 100 m.</string>
     <string name="s_brief">%d sensors</string>
     <string name="s1">Acceleration</string>
     <string name="s2">Magnetic field</string>
@@ -598,7 +614,6 @@
     <string name="set_awake">Keep the screen on</string>
     <string name="set_awake_why">While Phonoscope is open.</string>
     <string name="set_more">See more</string>
-    <string name="set_more_why">Everything else works without these.</string>
     <string name="set_report">Report</string>
     <string name="set_report_why">All readings as text. Your phone’s name, position, addresses and Bluetooth devices are left out.</string>
     <string name="report_wait">Reading everything once</string>
@@ -606,7 +621,7 @@
     <string name="set_about">About</string>
     <string name="about">Phonoscope %s. It has no internet permission, so nothing it reads can leave the phone unless you share it.</string>
     <string name="source">Source code</string>
-    <string name="credits">Type: Sofia Sans, SIL Open Font License. Icons: Lucide, ISC License.</string>
+    <string name="credits">Type: Public Sans, SIL Open Font License. Icons: Lucide, ISC License.</string>
     <string name="unlock_on">Unlocked. This phone now shows all it has.</string>
     <string name="unlock_off">Not unlocked yet</string>
     <string name="unlock_intro">Android lets apps read the battery’s temperature and keeps the rest to itself. With one command from a computer, you can let Phonoscope read Android’s own heat and battery reports. You do this once. It lasts until you uninstall the app.</string>
@@ -629,6 +644,10 @@
     <string name="live_battery">Battery %s</string>
     <string name="live_cpu">processor %s</string>
     <string name="live_hottest">hottest part %1$s (%2$s)</string>
+    <plurals name="p_brief">
+        <item quantity="one">%d core</item>
+        <item quantity="other">%d cores</item>
+    </plurals>
     <plurals name="f_count">
         <item quantity="one">One thing deserves a look.</item>
         <item quantity="other">%d things deserve a look.</item>

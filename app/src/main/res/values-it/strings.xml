@@ -21,8 +21,6 @@
     <string name="collapsed">chiuso</string>
     <string name="copied">Copiato</string>
     <string name="estimate">stima</string>
-    <string name="everything">Tutto</string>
-    <string name="strip_hint">Gli ultimi 2 minuti. Scorri un dito per leggere i valori.</string>
     <string name="in_section">%1$s, %2$s</string>
     <string name="search_hint">Trova un valore</string>
     <string name="search_all">Cerca tra tutti i %d valori, per nome o per contenuto.</string>
@@ -82,21 +80,18 @@
     <string name="b_not_charging">Collegata, non in carica</string>
     <string name="b_speed_in">Velocità di carica</string>
     <string name="b_speed_out">Velocità di scarica</string>
-    <string name="b_speed_in_est">Velocità di carica, stima</string>
-    <string name="b_speed_out_est">Velocità di scarica, stima</string>
     <string name="b_speed_idle">Carica stabile</string>
-    <string name="b_speed_wait">La sto calcolando</string>
-    <string name="b_speed_note">Misurata dal telefono: corrente per tensione, alla batteria. In carica il telefono consuma una parte della potenza, quindi qui ne arriva meno di quanta ne eroga il caricatore. I telefoni con batteria doppia possono mostrare la metà.</string>
-    <string name="b_speed_note_counter">È una stima. Questo telefono non comunica la corrente, quindi il valore viene da quanto in fretta cambia il contatore di carica.</string>
-    <string name="b_speed_note_level">È una stima. Questo telefono non comunica la corrente, quindi il valore viene da quanto dura ogni punto percentuale.</string>
-    <string name="b_speed_note_prediction" formatted="false">È una stima approssimativa. Questo telefono non comunica la corrente, quindi il valore viene dal tempo che Android prevede. Migliora quando la carica cambia del 2%.</string>
+    <string name="b_speed_wait">In calcolo</string>
+    <string name="b_speed_note">Misurata dal telefono alla batteria: corrente per tensione. I telefoni con batteria doppia possono mostrare la metà.</string>
+    <string name="b_speed_note_counter">Questo telefono non comunica la corrente. L’app calcola il valore da quanto in fretta cambia il contatore di carica.</string>
+    <string name="b_speed_note_level">Questo telefono non comunica la corrente. L’app calcola il valore da quanto dura ogni punto percentuale.</string>
+    <string name="b_speed_note_prediction" formatted="false">Questo telefono non comunica la corrente. Per ora il valore viene dal tempo previsto da Android. Migliora quando la carica cambia del 2%.</string>
     <string name="b_speed_note_none" formatted="false">Questo telefono non comunica la corrente. La stima compare quando la carica cambia del 2%.</string>
     <string name="b_temp">Temperatura batteria</string>
     <string name="b_temp_note">Tra 20 e 35 °C sta bene. Oltre 40 °C la batteria invecchia più in fretta, e oltre 45 °C quasi tutti i telefoni smettono di caricare.</string>
     <string name="b_current">Corrente</string>
-    <string name="b_current_est">Corrente, stima</string>
     <string name="b_current_note">Sopra lo zero la batteria si carica, sotto lo zero si scarica.</string>
-    <string name="b_estimate_note">È una stima, calcolata da come cambia la carica. Questo telefono non comunica la corrente.</string>
+    <string name="b_estimate_note">Calcolata da come cambia la carica. Questo telefono non comunica la corrente.</string>
     <string name="b_voltage">Tensione</string>
     <string name="b_voltage_note">Una batteria al litio sta intorno a 4,4 V da carica e 3,4 V da scarica, e cala quando il telefono lavora molto.</string>
     <string name="b_to_full">Alla carica completa</string>
@@ -129,8 +124,8 @@
     <string name="b_h_cold">Troppo fredda</string>
     <string name="b_soh">Capacità rimasta</string>
     <string name="b_soh_note" formatted="false">Comunicata dalla batteria stessa, rispetto a quando era nuova. Sotto l’80% è usurata.</string>
-    <string name="b_wear">Capacità rimasta, stima</string>
-    <string name="b_wear_note" formatted="false">È una stima: quanto contiene oggi una carica completa rispetto al dato del produttore. È più precisa a telefono quasi carico. Sotto l’80% la batteria è usurata.</string>
+    <string name="b_wear">Capacità rimasta</string>
+    <string name="b_wear_note" formatted="false">Quanto contiene oggi una carica completa rispetto al dato del produttore. È più precisa a telefono quasi carico. Sotto l’80% la batteria è usurata.</string>
     <string name="b_cycles">Cicli di carica</string>
     <string name="b_cycles_note" formatted="false">Un ciclo è il 100% consumato, tutto insieme o a pezzi. Quasi tutte le batterie sono fatte per 500–1.000 cicli, le più recenti anche di più.</string>
     <string name="b_made">Prodotta il</string>
@@ -142,7 +137,7 @@
     <string name="b_design_note">Il dato scritto dal produttore nel telefono.</string>
     <string name="b_learned">Imparata da Android</string>
     <string name="b_learned_note">Misurata da Android nell’ultima carica lunga.</string>
-    <string name="b_fullnow">Carica completa oggi, stima</string>
+    <string name="b_fullnow">Carica completa oggi</string>
     <string name="b_fullnow_note">Calcolata da quanto c’è ora nella batteria e dalla percentuale.</string>
     <string name="b_energy">Energia contenuta ora</string>
     <string name="b_rail_note">Misurato da un contatore nell’alimentazione del telefono. Il nome è quello scelto dal produttore.</string>
@@ -206,7 +201,6 @@
     <string name="p_vulkan">Vulkan</string>
     <string name="p_texture">Texture massima</string>
     <string name="p_extensions">Estensioni</string>
-    <string name="p_brief">%d core</string>
     <string name="g_memory_total">Dimensioni</string>
     <string name="g_memory_use">A cosa serve</string>
     <string name="g_swap">Memoria compressa</string>
@@ -257,14 +251,36 @@
     <string name="d_kind">Tipo di chip</string>
     <string name="d_removable">Rimovibile</string>
     <string name="d_brief">%s liberi</string>
-    <string name="b_short_in_est">In carica, stima</string>
-    <string name="b_short_out_est">In scarica, stima</string>
-    <string name="home_cpu">Frequenza processore</string>
-    <string name="home_memory">Memoria in uso</string>
     <string name="g_more_battery">Altro sulla batteria</string>
     <string name="ask_battery">Dettagli nascosti della batteria</string>
     <string name="ask_battery_why">Android tiene per sé la capacità misurata, la data di produzione e il primo utilizzo. Un computer può sbloccarli, se il telefono li ha.</string>
     <string name="see_temperatures">Vedi le temperature</string>
+    <string name="tag_estimate">Stima</string>
+    <string name="tag_measured">Misurato</string>
+    <string name="now">ora</string>
+    <string name="minutes_ago">2 min fa</string>
+    <string name="more">Altro</string>
+    <string name="temperature">Temperatura</string>
+    <string name="press_hint">Tocca un valore per sapere che cosa significa e come è cambiato. Tieni premuto per copiarlo.</string>
+    <string name="clock_hidden">Frequenza nascosta</string>
+    <string name="cores_up_to">%1$d core, fino a %2$s</string>
+    <string name="hottest">Più caldo: %s</string>
+    <string name="of_heat_limit">del limite di calore</string>
+    <string name="used_of">in uso su %s</string>
+    <string name="free_of">liberi su %s</string>
+    <string name="upload">Upload %s</string>
+    <string name="q0">molto debole</string>
+    <string name="q1">debole</string>
+    <string name="q2">discreto</string>
+    <string name="q3">buono</string>
+    <string name="q4">ottimo</string>
+    <string name="b_left_note">Se continui così. In carica, e quando ne sa di più, è la previsione di Android.</string>
+    <string name="b_android_full">Alla carica completa, secondo Android</string>
+    <string name="b_android_empty">Alla scarica, secondo Android</string>
+    <string name="s_compass">Bussola</string>
+    <string name="s_pitch">Pendenza</string>
+    <string name="s_roll">Rollio</string>
+    <string name="g_technical">Valori grezzi per sviluppatori</string>
     <string name="g_address">Indirizzi</string>
     <string name="g_traffic">Da quando il telefono è acceso</string>
     <string name="g_wifi_can">Cosa sa fare il chip Wi‑Fi</string>
@@ -354,8 +370,8 @@
     <string name="s_wakeup">%s, anche a riposo</string>
     <string name="s_near">Qualcosa vicino</string>
     <string name="s_far">Niente vicino</string>
-    <string name="s_altitude">Altitudine, stima</string>
-    <string name="s_altitude_note">È una stima dalla pressione dell’aria. Il tempo può spostarla di oltre 100 m.</string>
+    <string name="s_altitude">Altitudine</string>
+    <string name="s_altitude_note">Calcolata dalla pressione dell’aria. Il tempo può spostarla di oltre 100 m.</string>
     <string name="s_brief">%d sensori</string>
     <string name="s1">Accelerazione</string>
     <string name="s2">Campo magnetico</string>
@@ -597,7 +613,6 @@
     <string name="set_awake">Tieni acceso lo schermo</string>
     <string name="set_awake_why">Mentre Phonoscope è aperto.</string>
     <string name="set_more">Vedi di più</string>
-    <string name="set_more_why">Tutto il resto funziona anche senza.</string>
     <string name="set_report">Rapporto</string>
     <string name="set_report_why">Tutti i valori in un testo. Nome del telefono, posizione, indirizzi e dispositivi Bluetooth sono esclusi.</string>
     <string name="report_wait">Leggo tutto una volta</string>
@@ -605,7 +620,7 @@
     <string name="set_about">Informazioni</string>
     <string name="about">Phonoscope %s. Non ha il permesso per internet, quindi niente di ciò che legge può uscire dal telefono se non lo condividi tu.</string>
     <string name="source">Codice sorgente</string>
-    <string name="credits">Caratteri: Sofia Sans, SIL Open Font License. Icone: Lucide, ISC License.</string>
+    <string name="credits">Caratteri: Public Sans, SIL Open Font License. Icone: Lucide, ISC License.</string>
     <string name="unlock_on">Sbloccato. Ora questo telefono mostra tutto quello che ha.</string>
     <string name="unlock_off">Non ancora sbloccato</string>
     <string name="unlock_intro">Android lascia leggere alle app la temperatura della batteria e tiene il resto per sé. Con un comando da un computer puoi far leggere a Phonoscope i rapporti di Android su calore e batteria. Si fa una volta sola e vale finché non disinstalli l’app.</string>
@@ -628,6 +643,11 @@
     <string name="live_battery">Batteria %s</string>
     <string name="live_cpu">processore %s</string>
     <string name="live_hottest">punto più caldo %1$s (%2$s)</string>
+    <plurals name="p_brief">
+        <item quantity="one">%d core</item>
+        <item quantity="many">%d core</item>
+        <item quantity="other">%d core</item>
+    </plurals>
     <plurals name="f_count">
         <item quantity="one">Una cosa merita attenzione.</item>
         <item quantity="many">%d cose meritano attenzione.</item>

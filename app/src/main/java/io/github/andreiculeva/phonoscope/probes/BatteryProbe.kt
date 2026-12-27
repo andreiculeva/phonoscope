@@ -75,20 +75,17 @@ class BatteryProbe(c: Context) : Probe(c) {
                 else -> R.string.unknown
             }) }
             num("battery.temp", R.string.b_temp, temp, R.string.b_temp_note, tempLevel(temp)) { Units.temp(it) }
-            if (power.basis == PowerMeter.Basis.CURRENT) {
-                num("battery.current", R.string.b_current, power.milliamps, R.string.b_current_note) { "${Units.f(it)} mA" }
-            } else if (!power.milliamps.isNaN()) {
-                num("battery.current", R.string.b_current_est, power.milliamps, R.string.b_estimate_note) { "≈ ${Units.f(it)} mA" }
-            }
-            num("battery.voltage", R.string.b_voltage, volts.takeIf { it > 0 }, R.string.b_voltage_note) { "${Units.f(it, 3)} V" }
+            val real = power.basis == PowerMeter.Basis.CURRENT
+            num("battery.current", R.string.b_current, power.milliamps, if (real) R.string.b_current_note else R.string.b_estimate_note, est = !real) { "${Units.f(it)} mA" }
+            num("battery.voltage", R.string.b_voltage, volts.takeIf { it > 0 }, R.string.b_voltage_note) { "${Units.f(it, 2)} V" }
+            // One line for the question everybody has. Always there, so that nothing below it moves.
+            val left = if (charging) msToFull else if (plugged) null else msToEmpty?.takeIf { it > 0 } ?: pace(counter)
+            add(Item("battery.left", s(if (plugged) R.string.b_to_full else R.string.b_to_empty), left?.let { Units.span(it, true) } ?: "–", note = s(R.string.b_left_note), kind = Kind.ESTIMATE))
         }
         group(R.string.g_time) {
-            row("battery.tofull", R.string.b_to_full, R.string.b_to_full_note) { msToFull?.takeIf { charging }?.let { Units.span(it) } }
-            row("battery.toempty", R.string.b_to_empty, R.string.b_to_empty_note) { msToEmpty?.takeIf { it > 0 }?.let { Units.span(it) } }
-            row("battery.pace", R.string.b_pace, R.string.b_pace_note) {
-                val avg = recent.average().toFloat()
-                if (plugged || counter == null || avg.isNaN() || avg > -20) null else Units.span((counter / 1000f / -avg * 3_600_000f).toLong())
-            }
+            row("battery.tofull", R.string.b_android_full, R.string.b_to_full_note, est = true) { msToFull?.takeIf { charging }?.let { Units.span(it) } }
+            row("battery.toempty", R.string.b_android_empty, R.string.b_to_empty_note, est = true) { msToEmpty?.takeIf { it > 0 }?.let { Units.span(it) } }
+            row("battery.pace", R.string.b_pace, R.string.b_pace_note, est = true) { if (plugged) null else pace(counter)?.let { Units.span(it) } }
             flag("battery.saver", R.string.b_saver) { pm.isPowerSaveMode }
         }
         group(R.string.g_charger) {
@@ -130,7 +127,7 @@ class BatteryProbe(c: Context) : Probe(c) {
             val full = learned() ?: fullMah
             if (soh == null && full != null && designMah > 0) {
                 val pct = full / designMah * 100
-                if (pct in 35f..125f) num("battery.wear", R.string.b_wear, pct.coerceAtMost(100f), R.string.b_wear_note, wear(pct)) { "≈ ${Units.percent(it)}" }
+                if (pct in 35f..125f) num("battery.wear", R.string.b_wear, pct.coerceAtMost(100f), R.string.b_wear_note, wear(pct), est = true) { Units.percent(it) }
             }
             row("battery.cycles", R.string.b_cycles, R.string.b_cycles_note) {
                 val n = i.getIntExtra("android.os.extra.CYCLE_COUNT", -1).takeIf { it > 0 }
@@ -145,11 +142,9 @@ class BatteryProbe(c: Context) : Probe(c) {
             num("battery.charge", R.string.b_charge, counter?.div(1000f), R.string.b_charge_note) { Units.mah(it) }
             row("battery.design", R.string.b_design, R.string.b_design_note) { designMah.takeIf { it > 0 }?.let { Units.mah(it) } }
             row("battery.learned", R.string.b_learned, R.string.b_learned_note) { learned()?.let { Units.mah(it) } }
-            row("battery.fullnow", R.string.b_fullnow, R.string.b_fullnow_note) { fullMah?.let { "≈ ${Units.mah(it)}" } }
-            row("battery.energy", R.string.b_energy) {
-                val nwh = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER)
-                if (nwh > 0) "${Units.f(nwh / 1e9f, 2)} Wh" else counter?.let { "≈ ${Units.f(it / 1e6f * volts, 2)} Wh" }
-            }
+            row("battery.fullnow", R.string.b_fullnow, R.string.b_fullnow_note, est = true) { fullMah?.let { Units.mah(it) } }
+            val nwh = safe { bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER) } ?: 0
+            row("battery.energy", R.string.b_energy, est = nwh <= 0) { if (nwh > 0) "${Units.f(nwh / 1e9f, 1)} Wh" else counter?.let { "${Units.f(it / 1e6f * volts, 1)} Wh" } }
             if (Ask.UNLOCK.granted(c)) stats.refresh(now)
         }
         if (!Ask.UNLOCK.granted(c)) group(R.string.g_more_battery) { add(Item("ask.battery", s(R.string.ask_battery), "", note = s(R.string.ask_battery_why), ask = Ask.UNLOCK)) }
@@ -163,13 +158,20 @@ class BatteryProbe(c: Context) : Probe(c) {
         }
     }
 
+    /** How long the charge lasts if the phone goes on as it did over the last readings. */
+    private fun pace(counter: Long?): Long? {
+        val avg = recent.average().toFloat()
+        return if (counter == null || avg.isNaN() || avg > -20) null else (counter / 1000f / -avg * 3_600_000f).toLong()
+    }
+
     /** The line everybody opens the app for: how fast the battery fills or empties, and how sure that is. */
     private fun power(out: Out) {
         val w = power.watts
+        val est = power.source != PowerSource.MEASURED
         val label = when {
             plugged && !w.isNaN() && abs(w) < 0.05f -> R.string.b_speed_idle
-            if (w.isNaN()) charging else w > 0 -> if (power.source == PowerSource.ESTIMATED) R.string.b_speed_in_est else R.string.b_speed_in
-            else -> if (power.source == PowerSource.ESTIMATED) R.string.b_speed_out_est else R.string.b_speed_out
+            if (w.isNaN()) charging else w > 0 -> R.string.b_speed_in
+            else -> R.string.b_speed_out
         }
         val note = when (power.basis) {
             PowerMeter.Basis.CURRENT -> R.string.b_speed_note
@@ -178,8 +180,8 @@ class BatteryProbe(c: Context) : Probe(c) {
             PowerMeter.Basis.PREDICTION -> R.string.b_speed_note_prediction
             PowerMeter.Basis.NONE -> R.string.b_speed_note_none
         }
-        val value = if (w.isNaN()) s(R.string.b_speed_wait) else (if (power.source == PowerSource.ESTIMATED) "≈ " else "") + Units.watts(w)
-        out.add(Item("battery.power", s(label), value, w, { (if (it > 0.004f) "+" else if (it < -0.004f) "−" else "") + Units.watts(it) }, note = s(note)))
+        val value = if (w.isNaN()) s(R.string.b_speed_wait) else Units.watts(w)
+        out.add(Item("battery.power", s(label), value, w, { (if (it > 0.004f) "+" else if (it < -0.004f) "−" else "") + Units.watts(it) }, note = s(note), kind = if (est) Kind.ESTIMATE else Kind.MEASURED))
     }
 
     private fun remember() {

@@ -2,6 +2,9 @@ package io.github.andreiculeva.phonoscope.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
@@ -11,76 +14,143 @@ import io.github.andreiculeva.phonoscope.MainActivity
 import io.github.andreiculeva.phonoscope.R
 import io.github.andreiculeva.phonoscope.core.*
 
-/** A reading. Pressing it opens what it means, and its last two minutes. */
+/** Shown where a value used to be, so that its place is not taken by the next one. */
+const val GONE_VALUE = "–"
+
+/** How full something is. */
 @SuppressLint("ViewConstructor")
-class RowView(c: Context, item: Item, private val tail: Boolean = false) : LinearLayout(c) {
+class BarView(c: Context) : View(c) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    var share = 0f; set(v) { val n = if (v.isNaN()) 0f else v.coerceIn(0f, 1f); if (n != field) { field = n; invalidate() } }
+    var color = Kit.c.trace; set(v) { if (v != field) { field = v; invalidate() } }
+    override fun onDraw(cv: Canvas) {
+        val h = height.toFloat(); val r = h / 2
+        p.color = Kit.c.track; cv.drawRoundRect(0f, 0f, width.toFloat(), h, r, r, p)
+        if (share > 0) { p.color = color; cv.drawRoundRect(0f, 0f, maxOf(h, width * share), h, r, r, p) }
+    }
+}
+
+/** Says in a word whether the phone measured a value or the app worked it out. */
+@SuppressLint("ViewConstructor")
+class TagView(c: Context) : TextView(c) {
+    private var kind: Kind? = null
+    init { textSize = 12f; typeface = Kit.semi; includeFontPadding = false; gravity = Gravity.CENTER; setPadding(dp(8), dp(3), dp(8), dp(3)); oneLine(); show(Kind.PLAIN) }
+    fun show(k: Kind) {
+        if (k == kind) return
+        kind = k
+        visibility = if (k == Kind.PLAIN) View.INVISIBLE else View.VISIBLE
+        val color = if (k == Kind.ESTIMATE) Kit.c.estimate else Kit.c.accent
+        text = context.getString(if (k == Kind.ESTIMATE) R.string.tag_estimate else R.string.tag_measured)
+        setTextColor(if (k == Kind.ESTIMATE) Kit.c.card else color)
+        // The estimate is the one to notice, so it is the one that is filled in
+        background = if (k == Kind.ESTIMATE) rounded(color, dpf(10f)) else rounded(0, dpf(10f), dp(1), color)
+    }
+}
+
+/** A list on one surface, with a hairline between its lines. */
+fun LinearLayout.line(v: View) {
+    if (childCount > 0) addView(context.divider(), lp(MATCH, maxOf(1, dp(1)), l = dp(16), r = dp(16)))
+    addView(v, lp(MATCH, WRAP))
+}
+
+/** What a reading means, and its last two minutes. Opens under it. */
+fun Context.details(item: Item): Pair<LinearLayout, ChartView?> {
+    var chart: ChartView? = null
+    val box = column {
+        setPadding(dp(16), 0, dp(16), dp(16))
+        item.note?.let { t -> addView(label(t, 15f, Kit.regular, Kit.c.dim).apply { setLineSpacing(0f, 1.3f) }, lp(MATCH, WRAP, b = if (item.num.isNaN()) 0 else dp(12))) }
+        if (!item.num.isNaN()) { chart = ChartView(context).apply { ids = listOf(item.id); fmt = item.fmt ?: fmt; estimate = item.kind == Kind.ESTIMATE }; addView(chart, lp(MATCH, WRAP)) }
+    }
+    return box to chart
+}
+
+/**
+ * One reading on one line. Its form is settled when it is made and never changes with the value:
+ * a plain line, a pair of lines for long text that stays as it is, or columns for several axes.
+ */
+@SuppressLint("ViewConstructor")
+class RowView(c: Context, item: Item) : LinearLayout(c) {
     var item = item; private set
-    private val name = c.label(item.label, 16f, Kit.regular, Kit.c.dim)
-    private val value = c.label("", 17f, Kit.semi)
-    private val mark: ImageView = c.icon(R.drawable.ic_alert).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+    private enum class Form { LINE, LONG, AXES }
+    private val form = if (item.axes != null) Form.AXES else if (item.num.isNaN() && (item.value.length > 26 || '\n' in item.value || item.value.length + item.label.length > 40)) Form.LONG else Form.LINE
     private val top = LinearLayout(c)
+    private val name = c.label("", 16f).oneLine()
+    private val value = c.label("", 16f, Kit.semi)
+    private val tag = TagView(c)
+    private val mark: ImageView = c.icon(R.drawable.ic_alert).apply { scaleType = ImageView.ScaleType.FIT_CENTER; visibility = View.GONE }
+    private var bar: BarView? = null
+    private val cells = ArrayList<TextView>()
     private var more: LinearLayout? = null
-    private var note: TextView? = null
-    private var strip: StripView? = null
-    private var stacked: Boolean? = null
-    val opens get() = item.note != null || !item.num.isNaN()
+    private var chart: ChartView? = null
+    val opens = item.note != null || !item.num.isNaN()
 
     init {
         orientation = VERTICAL
-        top.gravity = Gravity.CENTER_VERTICAL
-        top.minimumHeight = dp(46)
-        top.setPadding(dp(20), dp(9), dp(20), dp(9))
-        addView(top, lp(MATCH, WRAP))
-        bind(item)
-        if (opens) {
-            top.background = rippled()
-            top.setOnClickListener { toggle() }
-            top.accessibilityDelegate = AsButton
+        top.setPadding(dp(16), 0, dp(16), 0)
+        when (form) {
+            Form.LINE -> {
+                top.gravity = Gravity.CENTER_VERTICAL
+                top.addView(name, lp(0, WRAP, 1f, r = dp(12)))
+                top.addView(mark, lp(dp(18), dp(18), r = dp(6)))
+                if (item.kind != Kind.PLAIN) top.addView(tag, lp(WRAP, WRAP, r = dp(8)))
+                if (!item.bar.isNaN()) bar = BarView(c).also { top.addView(it, lp(dp(64), dp(6), r = dp(12))) }
+                value.gravity = Gravity.END; value.oneLine(); value.maxWidth = (resources.displayMetrics.widthPixels * 0.56f).toInt()
+                // Bars line up only if the figures after them take the same room
+                if (bar != null) value.minWidth = c.sp(74f)
+                top.addView(value, lp(WRAP, WRAP))
+                addView(top, lp(MATCH, dp(30) + c.sp(22f)))
+            }
+            Form.LONG -> {
+                top.orientation = VERTICAL
+                top.setPadding(dp(16), dp(13), dp(16), dp(13))
+                top.addView(name, lp(MATCH, WRAP)); value.setLineSpacing(0f, 1.25f)
+                top.addView(value, lp(MATCH, WRAP, t = dp(5)))
+                addView(top, lp(MATCH, WRAP))
+            }
+            Form.AXES -> {
+                top.orientation = VERTICAL
+                top.setPadding(dp(16), dp(12), dp(16), dp(13))
+                top.addView(c.row(name, c.label(item.unit, 14f, Kit.regular, Kit.c.dim)) { name.layoutParams = lp(0, WRAP, 1f) }, lp(MATCH, WRAP))
+                for (three in item.axes!!.chunked(3)) top.addView(c.row {
+                    for (k in 0 until 3) {
+                        val a = three.getOrNull(k)
+                        addView(c.label(a?.first.orEmpty(), 14f, Kit.regular, Kit.c.dim), lp(WRAP, WRAP, r = dp(6)))
+                        addView(c.label("", 16f, Kit.semi).oneLine().also { if (a != null) cells += it }, lp(0, WRAP, 1f))
+                    }
+                }, lp(MATCH, WRAP, t = dp(7)))
+                addView(top, lp(MATCH, WRAP))
+            }
         }
+        bind(item)
+        if (opens) { top.background = rippled(); top.setOnClickListener { toggle() }; top.accessibilityDelegate = AsButton }
         // Values are there to be copied into searches and messages
-        top.setOnLongClickListener { (context as MainActivity).copy(this.item.label, this.item.value); true }
+        top.setOnLongClickListener { (context as MainActivity).copy(this.item.label, this.item.shown); true }
     }
 
     fun bind(i: Item) {
         item = i
-        // Long answers get a line of their own instead of a thin column
-        val s = !tail && (i.value.length > 30 || i.value.contains('\n') || i.label.length + i.value.length > 46)
-        if (s != stacked) arrange(s)
-        name.show(i.label); value.show(i.value)
+        name.show(i.label)
+        if (form == Form.AXES) i.axes?.forEachIndexed { k, (_, v) -> cells.getOrNull(k)?.show(v) } else value.show(i.shown)
         val worry = i.level == Level.WARN || i.level == Level.BAD
+        value.setTextColor(if (worry) Kit.c.of(i.level) else if (i.kind == Kind.ESTIMATE) Kit.c.estimate else Kit.c.ink)
         mark.visibility = if (worry) View.VISIBLE else View.GONE
-        if (worry) mark.imageTintList = android.content.res.ColorStateList.valueOf(Kit.c.of(i.level))
-        top.contentDescription = "${i.label}: ${i.value}"
-        note?.show(i.note.orEmpty())
-        strip?.let { it.fmt = i.fmt ?: it.fmt; it.invalidate() }
+        if (worry) mark.imageTintList = ColorStateList.valueOf(Kit.c.of(i.level))
+        tag.show(i.kind)
+        bar?.let { it.share = i.bar }
+        top.contentDescription = "${i.label}: ${i.shown}" + if (i.kind == Kind.ESTIMATE) ", ${context.getString(R.string.tag_estimate)}" else ""
+        chart?.let { it.fmt = i.fmt ?: it.fmt; it.invalidate() }
     }
 
-    private fun arrange(s: Boolean) {
-        stacked = s
-        top.removeAllViews(); (mark.parent as? LinearLayout)?.removeAllViews(); (name.parent as? LinearLayout)?.removeAllViews(); (value.parent as? LinearLayout)?.removeAllViews()
-        top.orientation = if (s) VERTICAL else HORIZONTAL
-        top.gravity = if (s) Gravity.START else Gravity.CENTER_VERTICAL
-        value.gravity = if (s) Gravity.START else Gravity.END
-        if (s) {
-            top.addView(name, lp(MATCH, WRAP)); top.addView(context.row(mark, value) { mark.layoutParams = lp(dp(18), dp(18), r = dp(6)) }, lp(MATCH, WRAP, t = dp(4)))
-        } else {
-            top.addView(name, lp(0, WRAP, 1f, r = dp(16))); top.addView(mark, lp(dp(18), dp(18), r = dp(6))); top.addView(value, lp(WRAP, WRAP))
-        }
-    }
+    /** Keeps the line and says that there is no value at the moment. */
+    fun blank() { if (form == Form.AXES) cells.forEach { it.show(GONE_VALUE) } else value.show(GONE_VALUE); mark.visibility = View.GONE; bar?.share = 0f }
 
     val isOpen get() = more?.visibility == View.VISIBLE
 
     fun toggle(on: Boolean = !isOpen) {
-        if (on && more == null) more = context.column {
-            item.note?.let { t -> note = context.label(t, 15f, Kit.regular, Kit.c.ink).apply { setLineSpacing(0f, 1.28f); setPadding(dp(20), 0, dp(20), dp(12)) }; addView(note) }
-            if (!item.num.isNaN()) { strip = StripView(context, true).apply { ids = listOf(item.id); fmt = item.fmt ?: fmt }; addView(strip, lp(MATCH, dp(120))); addView(context.label(context.getString(R.string.strip_hint), 13f, Kit.regular, Kit.c.dim).apply { setPadding(dp(20), dp(6), dp(20), dp(12)) }) }
-        }.also { addView(it, lp(MATCH, WRAP)) }
+        if (on && more == null) context.details(item).let { (box, graph) -> more = box; chart = graph; addView(box, lp(MATCH, WRAP)) }
         more?.visibility = if (on) View.VISIBLE else View.GONE
-        name.setTextColor(if (on) Kit.c.ink else Kit.c.dim)
-        top.stateDescriptionCompat(context.getString(if (on) R.string.expanded else R.string.collapsed))
+        if (android.os.Build.VERSION.SDK_INT >= 30) top.stateDescription = context.getString(if (on) R.string.expanded else R.string.collapsed)
     }
-
-    private fun View.stateDescriptionCompat(s: String) { if (android.os.Build.VERSION.SDK_INT >= 30) stateDescription = s }
 }
 
 /** An offer to see more, with what it takes. */
@@ -88,56 +158,37 @@ class RowView(c: Context, item: Item, private val tail: Boolean = false) : Linea
 class AskView(a: MainActivity, item: Item) : LinearLayout(a) {
     init {
         orientation = VERTICAL
-        setPadding(dp(20), dp(10), dp(20), dp(10))
+        setPadding(dp(16), dp(14), dp(16), dp(16))
         addView(a.label(item.label, 16f, Kit.semi))
-        addView(a.label(item.note.orEmpty(), 15f, Kit.regular, Kit.c.dim).apply { setLineSpacing(0f, 1.28f) }, lp(MATCH, WRAP, t = dp(4)))
+        addView(a.label(item.note.orEmpty(), 15f, Kit.regular, Kit.c.dim).apply { setLineSpacing(0f, 1.3f) }, lp(MATCH, WRAP, t = dp(5)))
         addView(a.button(if (item.ask == Ask.UNLOCK) R.string.show_how else R.string.allow) { a.ask(item.ask!!) }, lp(WRAP, WRAP, t = dp(12)))
     }
 }
 
-/** A titled graph. */
+/** A number to be read from across the table: what it is, how much, and whether it is real. */
 @SuppressLint("ViewConstructor")
-class StripBlock(c: Context, id: String, big: Boolean, private val title: Int = 0, onClick: (() -> Unit)?) : LinearLayout(c) {
-    private val ids = id.split("+")
-    private val name = c.label("", if (big) 17f else 16f, Kit.regular, Kit.c.dim)
-    private val value = c.label("", if (big) 46f else 28f, Kit.figures)
-    private val strip = StripView(c, onClick == null)
-    private val keys = ArrayList<TextView>()
+class FigureView(c: Context, size: Float, tagged: Boolean) : LinearLayout(c) {
+    private val name = c.label("", 14.5f, Kit.regular, Kit.c.dim).oneLine()
+    private val value = c.label("", size, Kit.semi).oneLine()
+    private val tag = if (tagged) TagView(c) else null
+    private var last = ""
 
     init {
         orientation = VERTICAL
-        strip.ids = ids
-        when (ids[0]) {
-            "battery.power" -> { strip.zero = true; strip.least = 1f }
-            "battery.temp", "heat.battery", "heat.hottest" -> strip.least = 2f
-            "net.down" -> { strip.zero = true; strip.least = 20_000f }
-            "cpu.average" -> strip.least = 400f
-            "memory.used" -> strip.least = 1.5e8f
-            "mobile.dbm" -> strip.least = 10f
-        }
-        if (ids.size == 1) {
-            addView(if (big) c.column(name, value) { setPadding(dp(20), dp(14), dp(20), dp(8)) }
-                else c.row(name, value) { name.layoutParams = lp(0, WRAP, 1f); setPadding(dp(20), dp(12), dp(20), dp(8)) })
-        } else addView(c.row {
-            // Two lines need a key: the dot has the colour, the words say what it is
-            setPadding(dp(20), dp(12), dp(20), dp(8))
-            for (k in ids.indices) {
-                val label = c.label("", 16f, Kit.regular, Kit.c.dim); val v = c.label("", if (big) 34f else 28f, Kit.figures)
-                val dot = View(c).apply { background = rounded(if (k == 0) Kit.c.trace else Kit.c.trace2, dpf(5f)) }
-                addView(c.column(c.row(dot, label) { dot.layoutParams = lp(dp(10), dp(10), r = dp(7)) }, v) { v.layoutParams = lp(WRAP, WRAP, t = dp(2)) }, lp(0, WRAP, 1f))
-                keys += label; keys += v
-            }
-        })
-        addView(strip, lp(MATCH, dp(if (big) 132 else 84)))
-        if (onClick != null) { background = rippled(); setOnClickListener { onClick() }; accessibilityDelegate = AsButton }
+        addView(name, lp(MATCH, WRAP))
+        addView(value, lp(MATCH, WRAP, t = dp(4)))
+        tag?.let { addView(it, lp(WRAP, WRAP, t = dp(6))) }
     }
 
-    fun update(find: (String) -> Item?) {
-        val items = ids.map { find(it) }
-        visibility = if (items.all { it == null }) View.GONE else View.VISIBLE
-        if (ids.size == 1) items[0]?.let { name.show(if (title != 0) context.getString(title) else it.label); value.show(it.value); it.fmt?.let { f -> strip.fmt = f } }
-        else items.forEachIndexed { k, i -> if (i != null) { keys[k * 2].show(i.label); keys[k * 2 + 1].show(i.value); i.fmt?.let { f -> strip.fmt = f } } }
-        strip.names = if (ids.size > 1) items.map { it?.label.orEmpty() } else emptyList()
-        strip.invalidate()
+    fun show(label: String, i: Item?) = show(label, i?.shown ?: GONE_VALUE, i?.level ?: Level.NONE, i?.kind ?: Kind.PLAIN)
+
+    fun show(label: String, text: String, level: Level = Level.NONE, kind: Kind = Kind.PLAIN) {
+        name.show(label)
+        val worry = level == Level.WARN || level == Level.BAD
+        val color = if (worry) Kit.c.of(level) else if (kind == Kind.ESTIMATE) Kit.c.estimate else Kit.c.ink
+        val key = "$text$color"
+        if (key != last) { last = key; value.setTextColor(color); value.text = Kit.figure(text, if (color == Kit.c.ink) Kit.c.dim else color) }
+        tag?.show(kind)
+        contentDescription = "$label: $text" + if (kind == Kind.ESTIMATE) ", ${context.getString(R.string.tag_estimate)}" else ""
     }
 }

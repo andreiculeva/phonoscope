@@ -92,7 +92,7 @@ object Engine {
 
             if (owners.isEmpty()) return
             // Nobody reads a notification four times a second
-            val pace = if (!visible) maxOf(interval, 5000L) else if (active.any { all.getValue(it).fast }) minOf(interval, 250L) else interval
+            val pace = if (!visible) maxOf(interval, 5000L) else if (active.any { all.getValue(it).fast }) minOf(interval, 500L) else interval
             h.removeCallbacks(this)
             h.postDelayed(this, maxOf(60L, pace - (SystemClock.elapsedRealtime() - now)))
         }

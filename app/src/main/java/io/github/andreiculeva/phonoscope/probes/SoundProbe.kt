@@ -26,7 +26,7 @@ class SoundProbe(c: Context) : Probe(c) {
         }
         group(R.string.g_volume) {
             for ((stream, label) in listOf(AudioManager.STREAM_MUSIC to R.string.a_media, AudioManager.STREAM_RING to R.string.a_ringtone, AudioManager.STREAM_NOTIFICATION to R.string.a_notification, AudioManager.STREAM_ALARM to R.string.a_alarm, AudioManager.STREAM_VOICE_CALL to R.string.a_call, AudioManager.STREAM_SYSTEM to R.string.a_system))
-                row("sound.vol$stream", label) { "${am.getStreamVolume(stream)} / ${am.getStreamMaxVolume(stream)}" }
+                safe { am.getStreamVolume(stream) to am.getStreamMaxVolume(stream) }?.let { (v, m) -> add(Item("sound.vol$stream", s(label), "$v / $m", bar = v.toFloat() / m)) }
         }
         group(R.string.g_sound_hw) {
             row("sound.rate", R.string.a_rate) { am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.let { "${Units.n(it.toLong())} Hz" } }
@@ -35,7 +35,7 @@ class SoundProbe(c: Context) : Probe(c) {
             flag("sound.pro", R.string.a_pro) { pm.hasSystemFeature(PackageManager.FEATURE_AUDIO_PRO) }
             row("sound.mics", R.string.a_mics) { am.microphones.size.takeIf { it > 0 }?.toString() }
             if (Build.VERSION.SDK_INT >= 32) flag("sound.spatial", R.string.a_spatial) { am.spatializer.immersiveAudioLevel != 0 }
-            row("sound.devices", R.string.a_devices) { am.getDevices(AudioManager.GET_DEVICES_ALL).mapNotNull { kind(it) }.distinct().joinToString() }
+            row("sound.devices", R.string.a_devices) { (am.getDevices(AudioManager.GET_DEVICES_OUTPUTS) + am.getDevices(AudioManager.GET_DEVICES_INPUTS)).mapNotNull { kind(it) }.distinct().joinToString() }
             @Suppress("DEPRECATION")
             row("sound.vibrator", R.string.a_vibrator) { (c.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator).let { if (!it.hasVibrator()) yes(false) else if (it.hasAmplitudeControl()) s(R.string.a_vib_fine) else yes(true) } }
         }

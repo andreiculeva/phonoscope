@@ -18,7 +18,7 @@ Press any reading to see what it means and how it moved over the last two minute
 
 ## Watts, and when they are an estimate
 
-Phones that report their battery current get a measured figure: current times voltage, every second. On phones that do not, Phonoscope works the speed out from how fast the charge changes, and labels it as an estimate wherever it appears.
+Phones that report their battery current get a measured figure: current times voltage, every second. On phones that do not, Phonoscope works the speed out from how fast the charge changes, and marks it with an Estimate tag, in violet, with a dashed line on the graph. The same goes for every other value that is worked out and not read from the phone.
 
 ## The unlock
 
@@ -41,7 +41,7 @@ The app has no internet permission. Reports are only made when you ask for one, 
 | Readers, one per section | `probes/` |
 | Sampler, once a second while someone is looking | `core/Engine.kt` |
 | Watts, measured or estimated | `core/PowerMeter.kt` |
-| Drawing of the phone, graphs, pages | `ui/` |
+| Pages, lists and graphs | `ui/` |
 
 To add a reading, add a line to the reader it belongs to and a label to both `strings.xml` files.
 

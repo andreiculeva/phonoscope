@@ -23,21 +23,21 @@ class Out(val c: Context) {
     }
 
     /** Adds a line. The value is worked out inside, so that one that fails only loses its own line. */
-    fun row(id: String, label: Int, note: Int = 0, secret: Boolean = false, value: () -> String?) =
-        row(id, c.getString(label), if (note == 0) null else c.getString(note), secret, value)
+    fun row(id: String, label: Int, note: Int = 0, secret: Boolean = false, est: Boolean = false, value: () -> String?) =
+        row(id, c.getString(label), if (note == 0) null else c.getString(note), secret, est, value)
 
-    fun row(id: String, label: String, note: String? = null, secret: Boolean = false, value: () -> String?) {
+    fun row(id: String, label: String, note: String? = null, secret: Boolean = false, est: Boolean = false, value: () -> String?) {
         val v = safe(value)?.trim()
-        if (!v.isNullOrEmpty()) items += Item(id, label, v, note = note, secret = secret)
+        if (!v.isNullOrEmpty()) items += Item(id, label, v, note = note, secret = secret, kind = if (est) Kind.ESTIMATE else Kind.PLAIN)
     }
 
     /** Adds a value that is worth a graph. */
-    fun num(id: String, label: Int, v: Float?, note: Int = 0, level: Level = Level.NONE, fmt: (Float) -> String) =
-        num(id, c.getString(label), v, if (note == 0) null else c.getString(note), level, fmt)
+    fun num(id: String, label: Int, v: Float?, note: Int = 0, level: Level = Level.NONE, est: Boolean = false, bar: Float = Float.NaN, fmt: (Float) -> String) =
+        num(id, c.getString(label), v, if (note == 0) null else c.getString(note), level, est, bar, fmt)
 
-    fun num(id: String, label: String, v: Float?, note: String? = null, level: Level = Level.NONE, fmt: (Float) -> String) {
+    fun num(id: String, label: String, v: Float?, note: String? = null, level: Level = Level.NONE, est: Boolean = false, bar: Float = Float.NaN, fmt: (Float) -> String) {
         if (v == null || v.isNaN() || v.isInfinite()) return
-        items += Item(id, label, fmt(v), v, fmt, level, note)
+        items += Item(id, label, fmt(v), v, fmt, level, note, kind = if (est) Kind.ESTIMATE else Kind.PLAIN, bar = bar)
     }
 
     fun flag(id: String, label: Int, note: Int = 0, value: () -> Boolean?) =

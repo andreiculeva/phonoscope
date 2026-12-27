@@ -59,7 +59,7 @@ class CameraProbe(c: Context) : Probe(c) {
             }
             row("cam$id.full", R.string.v_full) { if (Build.VERSION.SDK_INT >= 31) k[K.SENSOR_INFO_PIXEL_ARRAY_SIZE_MAXIMUM_RESOLUTION]?.let { mp(it) } else null }
             row("cam$id.aperture", R.string.v_aperture) { k[K.LENS_INFO_AVAILABLE_APERTURES]?.joinToString { "f/${Units.f(it, 1)}" } }
-            row("cam$id.focal", R.string.v_focal) { focal?.joinToString { f -> "${Units.f(f, 2)} mm" + if (sensor != null) " (≈ ${(43.27f / hypot(sensor.width, sensor.height) * f).roundToInt()} mm)" else "" } }
+            row("cam$id.focal", R.string.v_focal) { focal?.joinToString { f -> "${Units.f(f, 2)} mm" + if (sensor != null) " (${(43.27f / hypot(sensor.width, sensor.height) * f).roundToInt()} mm)" else "" } }
             row("cam$id.sensor", R.string.v_sensor) { sensor?.let { "${Units.f(it.width, 2)} × ${Units.f(it.height, 2)} mm" } }
             row("cam$id.pixel", R.string.v_pixel) { if (sensor != null && pixels != null) "${Units.f(sensor.width / pixels.width * 1000, 2)} µm" else null }
             row("cam$id.iso", "ISO") { k[K.SENSOR_INFO_SENSITIVITY_RANGE]?.let { "${it.lower} – ${it.upper}" } }

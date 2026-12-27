@@ -42,8 +42,12 @@ enum class Ask(val title: Int, val why: Int) {
 
 fun Context.has(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
+/** Where a value comes from. An estimate must never pass for something the phone measured. */
+enum class Kind { PLAIN, MEASURED, ESTIMATE }
+
 /**
  * One reading. [num] is set for values worth plotting, and [fmt] writes them on the graph.
+ * [bar], from 0 to 1, draws how full something is, and [axes] holds values that belong side by side.
  * [secret] values identify the phone or where it is, and are left out of shared reports.
  */
 class Item(
@@ -56,24 +60,31 @@ class Item(
     val note: String? = null,
     val secret: Boolean = false,
     val ask: Ask? = null,
-)
+    val kind: Kind = Kind.PLAIN,
+    val bar: Float = Float.NaN,
+    val axes: List<Pair<String, String>>? = null,
+    val unit: String = "",
+) {
+    /** The value the way it is shown, so that an estimate looks like one even in plain text. */
+    val shown get() = if (kind == Kind.ESTIMATE && value.any { it.isDigit() }) "≈ $value" else value
+}
 
 class Group(val title: String, val items: List<Item>)
 
-enum class Section(val title: Int, val icon: Int, vararg val strips: String) {
-    BATTERY(R.string.sec_battery, R.drawable.ic_battery, "battery.power", "battery.temp"),
-    HEAT(R.string.sec_heat, R.drawable.ic_heat, "heat.battery", "heat.hottest"),
-    PROCESSOR(R.string.sec_processor, R.drawable.ic_processor, "cpu.average"),
-    MEMORY(R.string.sec_memory, R.drawable.ic_memory, "memory.used"),
-    STORAGE(R.string.sec_storage, R.drawable.ic_storage),
-    NETWORK(R.string.sec_network, R.drawable.ic_network, "net.down+net.up"),
-    MOBILE(R.string.sec_mobile, R.drawable.ic_mobile, "mobile.dbm"),
+enum class Section(val title: Int, val icon: Int, vararg val keys: String) {
+    BATTERY(R.string.sec_battery, R.drawable.ic_battery, "battery.power", "battery.temp", "battery.level", "battery.left"),
+    HEAT(R.string.sec_heat, R.drawable.ic_heat, "heat.battery", "heat.hottest", "heat.headroom", "heat.status"),
+    PROCESSOR(R.string.sec_processor, R.drawable.ic_processor, "cpu.average", "cpu.room", "gpu.room", "gpu.freq"),
+    MEMORY(R.string.sec_memory, R.drawable.ic_memory, "memory.used", "memory.available"),
+    STORAGE(R.string.sec_storage, R.drawable.ic_storage, "disk.used", "disk.free"),
+    NETWORK(R.string.sec_network, R.drawable.ic_network, "net.down", "net.up"),
+    MOBILE(R.string.sec_mobile, R.drawable.ic_mobile, "mobile.dbm", "mobile.level"),
     SENSORS(R.string.sec_sensors, R.drawable.ic_sensors),
-    DISPLAY(R.string.sec_display, R.drawable.ic_display),
+    DISPLAY(R.string.sec_display, R.drawable.ic_display, "display.hz", "display.measured"),
     CAMERA(R.string.sec_camera, R.drawable.ic_camera),
     SOUND(R.string.sec_sound, R.drawable.ic_sound),
     BLUETOOTH(R.string.sec_bluetooth, R.drawable.ic_bluetooth),
-    LOCATION(R.string.sec_location, R.drawable.ic_location),
+    LOCATION(R.string.sec_location, R.drawable.ic_location, "loc.acc", "sat.used"),
     SYSTEM(R.string.sec_system, R.drawable.ic_system);
 }
 
@@ -108,4 +119,6 @@ class Vitals {
     var thermalStatus = -1
     var hottest = Float.NaN
     var hottestName = ""
+    /** 1 is where the phone slows down. */
+    var headroom = Float.NaN
 }

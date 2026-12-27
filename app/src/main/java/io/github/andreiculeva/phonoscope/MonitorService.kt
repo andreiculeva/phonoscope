@@ -75,8 +75,8 @@ class MonitorService : Service() {
         val t = Units.temp(celsius, 0).substringBefore(" ")
         val size = (24 * resources.displayMetrics.density).toInt()
         val b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; typeface = Kit.figures; textAlign = Paint.Align.CENTER; textSize = size * if (t.length > 2) 0.85f else 1.12f }
-        Canvas(b).drawText("$t", size / 2f, size / 2f + p.textSize * 0.335f, p)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; typeface = Kit.bold; textAlign = Paint.Align.CENTER; textSize = size * if (t.length > 2) 0.56f else 0.82f }
+        Canvas(b).drawText("$t", size / 2f, size / 2f + p.textSize * 0.35f, p)
         return Icon.createWithBitmap(b)
     }
 

@@ -7,7 +7,7 @@
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:colorAccent">#00806C</item>
+        <item name="android:colorAccent">#007A5A</item>
         <item name="android:forceDarkAllowed">false</item>
     </style>
 </resources>

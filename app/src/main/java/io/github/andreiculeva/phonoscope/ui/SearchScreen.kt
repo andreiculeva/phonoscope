@@ -25,7 +25,7 @@ class SearchScreen(a: MainActivity) : Screen(a) {
 
     override fun build(): View {
         field = EditText(a).apply {
-            hint = a.getString(R.string.search_hint); setHintTextColor(Kit.c.dim); setTextColor(Kit.c.ink); typeface = Kit.regular; textSize = 19f
+            hint = a.getString(R.string.search_hint); setHintTextColor(Kit.c.dim); setTextColor(Kit.c.ink); typeface = Kit.regular; textSize = 18f
             background = null; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS; imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
             setPadding(a.dp(4), 0, 0, 0)
             addTextChangedListener(object : TextWatcher {
@@ -37,9 +37,9 @@ class SearchScreen(a: MainActivity) : Screen(a) {
         }
         val bar = a.row(a.iconButton(R.drawable.ic_back, R.string.back) { a.pop() }, field, a.iconButton(R.drawable.ic_close, R.string.clear) { field.setText(""); keyboard(true) }) { field.layoutParams = lp(0, MATCH, 1f); setPadding(dp(8), 0, dp(8), 0) }
         val v = page(bar) {
-            hint = words("").apply { setPadding(dp(20), dp(16), dp(20), dp(8)) }
-            results = a.column()
-            addView(hint); addView(results)
+            hint = words("").apply { setPadding(dp(32), dp(8), dp(32), dp(12)) }
+            results = a.card()
+            addView(hint); addView(results, side())
         }
         field.post { field.requestFocus(); keyboard(true) }
         return v
@@ -63,16 +63,17 @@ class SearchScreen(a: MainActivity) : Screen(a) {
         val total = data.values.sumOf { g -> g.sumOf { it.items.size } }
         hint.show(if (words.isEmpty()) a.getString(R.string.search_all, total) else if (hits.isEmpty()) a.getString(R.string.search_none) else a.resources.getQuantityString(R.plurals.search_found, hits.size, hits.size))
         val now = hits.joinToString { it.third.id }
-        if (now == shape) { for ((_, _, i) in hits) rows[i.id]?.show(i.value); return }
+        if (now == shape) { for ((_, _, i) in hits) rows[i.id]?.show(i.shown); return }
         shape = now; rows.clear(); results.removeAllViews()
-        for ((s, g, i) in hits) results.addView(a.column {
-            val value = a.label(i.value, 17f, Kit.semi)
+        results.visibility = if (hits.isEmpty()) View.GONE else View.VISIBLE
+        for ((s, g, i) in hits) results.line(a.column {
+            val value = a.label(i.shown, 16f, Kit.semi, if (i.kind == Kind.ESTIMATE) Kit.c.estimate else Kit.c.ink).oneLine().apply { maxWidth = (a.resources.displayMetrics.widthPixels * 0.5f).toInt() }
             rows[i.id] = value
-            addView(a.label(i.label, 16f)); addView(value, lp(WRAP, WRAP, t = dp(3)))
-            addView(a.label(a.getString(R.string.in_section, a.getString(s.title), g.title), 14f, Kit.regular, Kit.c.dim), lp(WRAP, WRAP, t = dp(3)))
-            setPadding(dp(20), dp(11), dp(20), dp(11)); background = rippled(); accessibilityDelegate = AsButton
+            addView(a.row(a.label(i.label, 16f).oneLine(), value) { getChildAt(0).layoutParams = lp(0, WRAP, 1f, r = dp(12)) })
+            addView(a.label(a.getString(R.string.in_section, a.getString(s.title), g.title), 14f, Kit.regular, Kit.c.dim).oneLine(), lp(MATCH, WRAP, t = dp(4)))
+            setPadding(dp(16), dp(11), dp(16), dp(12)); background = rippled(); accessibilityDelegate = AsButton
             setOnClickListener { keyboard(false); a.push(SectionScreen(a, s, i.id)) }
-        }, lp(MATCH, WRAP))
+        })
     }
 
     private companion object { val MARKS = Regex("\\p{Mn}+") }

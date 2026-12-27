@@ -48,7 +48,7 @@ class ProcessorProbe(c: Context) : Probe(c) {
             for (k in 0 until cores) {
                 val name = s(R.string.p_core, k) + (designs.getOrNull(k)?.let { ", $it" } ?: "")
                 val range = if (max[k] > 0) s(R.string.p_core_note, Units.mhz(min[k]), Units.mhz(max[k])) else null
-                if (now[k] > 0) num("cpu.$k", name, now[k], range) { Units.mhz(it) }
+                if (now[k] > 0) num("cpu.$k", name, now[k], range, bar = if (max[k] > 0) now[k] / max[k] else Float.NaN) { Units.mhz(it) }
                 else row("cpu.$k", name, range) { if (read("/sys/devices/system/cpu/cpu$k/online") == "0") s(R.string.p_core_off) else if (max[k] > 0) s(R.string.p_core_max, Units.mhz(max[k])) else s(R.string.hidden) }
             }
         }
@@ -107,7 +107,7 @@ class ProcessorProbe(c: Context) : Probe(c) {
         return out.toList()
     }
 
-    override fun brief() = if (average.isNaN()) s(R.string.p_brief, cores) else Units.mhz(average)
+    override fun brief() = if (average.isNaN()) c.resources.getQuantityString(R.plurals.p_brief, cores, cores) else Units.mhz(average)
 
     override fun vitals(v: Vitals) {
         v.coreFreq = now.copyOf(); v.coreMax = max; v.cpuGhz = average / 1000
@@ -168,7 +168,7 @@ class MemoryProbe(c: Context) : Probe(c) {
         group(R.string.g_now) {
             num("memory.used", R.string.m_used, used.toFloat(), level = if (info.lowMemory) Level.BAD else Level.NONE) { Units.mem(it.toLong()) }
             num("memory.available", R.string.m_available, info.availMem.toFloat(), R.string.m_available_note) { Units.mem(it.toLong()) }
-            num("memory.percent", R.string.m_percent, used * 100f / info.totalMem) { Units.percent(it) }
+            num("memory.percent", R.string.m_percent, used * 100f / info.totalMem, bar = used.toFloat() / info.totalMem) { Units.percent(it) }
             flag("memory.low", R.string.m_low, R.string.m_low_note) { info.lowMemory }
         }
         group(R.string.g_memory_total) {
@@ -210,7 +210,7 @@ class StorageProbe(c: Context) : Probe(c) {
         group(R.string.g_internal) {
             num("disk.used", R.string.d_used, (total - free).toFloat()) { Units.disk(it.toLong()) }
             num("disk.free", R.string.d_free, free.toFloat(), R.string.d_free_note, if (free < total / 20) Level.BAD else if (free < total / 10) Level.WARN else Level.NONE) { Units.disk(it.toLong()) }
-            num("disk.percent", R.string.d_percent, (total - free) * 100f / total) { Units.percent(it) }
+            num("disk.percent", R.string.d_percent, (total - free) * 100f / total, bar = (total - free).toFloat() / total) { Units.percent(it) }
             row("disk.total", R.string.d_total, R.string.d_total_note) { Units.disk(total) }
         }
         group(R.string.g_partitions) {

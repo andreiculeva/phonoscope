@@ -18,7 +18,7 @@ object Report {
                 val shown = g.items.filter { !it.secret && it.ask == null }
                 if (shown.isEmpty()) continue
                 append('\n').append(g.title).append('\n')
-                for (i in shown) append("  ").append(i.label).append(": ").append(i.value.replace("\n", ", ")).append('\n')
+                for (i in shown) append("  ").append(i.label).append(": ").append(i.shown.replace("\n", ", ")).append(if (i.kind == Kind.ESTIMATE) " (${c.getString(R.string.estimate)})" else "").append('\n')
             }
         }
         append('\n').append(c.getString(R.string.report_note)).append('\n')

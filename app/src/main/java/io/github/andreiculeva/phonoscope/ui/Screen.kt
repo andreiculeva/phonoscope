@@ -37,10 +37,12 @@ abstract class Screen(val a: MainActivity) {
 
     protected fun bar(title: String, vararg actions: View): LinearLayout = a.row(
         a.iconButton(R.drawable.ic_back, R.string.back) { a.pop() },
-        a.label(title, 21f, Kit.bold).apply { setPadding(a.dp(4), 0, 0, 0); layoutParams = lp(0, WRAP, 1f); maxLines = 1; if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true },
+        a.label(title, 22f, Kit.bold).apply { setPadding(a.dp(4), 0, 0, 0); layoutParams = lp(0, WRAP, 1f); oneLine(); isAccessibilityHeading = true },
         *actions,
     ).apply { setPadding(a.dp(8), 0, a.dp(8), 0) }
 
-    protected fun heading(text: String) = a.label(text, 17f, Kit.bold, Kit.c.accent).apply { setPadding(a.dp(20), a.dp(30), a.dp(20), a.dp(6)); isAccessibilityHeading = true }
-    protected fun words(text: String, dim: Boolean = true) = a.label(text, 15.5f, Kit.regular, if (dim) Kit.c.dim else Kit.c.ink).apply { setPadding(a.dp(20), 0, a.dp(20), 0); setLineSpacing(0f, 1.28f) }
+    /** The name of a group, above its surface. */
+    protected fun group(text: String) = a.label(text, 15f, Kit.semi, Kit.c.dim).apply { setPadding(a.dp(32), a.dp(18), a.dp(20), a.dp(9)); isAccessibilityHeading = true }
+    protected fun words(text: String) = a.label(text, 15f, Kit.regular, Kit.c.dim).apply { setPadding(a.dp(32), 0, a.dp(32), 0); setLineSpacing(0f, 1.3f) }
+    protected fun side() = lp(MATCH, WRAP, l = a.dp(16), r = a.dp(16), b = a.dp(12))
 }
