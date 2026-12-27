@@ -46,6 +46,11 @@ jobs:
           ! grep -q permission.INTERNET permissions.txt
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: Phonoscope-*.apk }
+      - name: Offer the test build
+        if: github.ref != 'refs/heads/main'
+        run: |
+          gh release delete preview --yes --cleanup-tag 2>/dev/null || true
+          gh release create preview Phonoscope-*.apk --prerelease --target "$GITHUB_SHA" --title "Test build" --notes "Built before the emulator tests have run."
 
   lint:
     runs-on: ubuntu-latest

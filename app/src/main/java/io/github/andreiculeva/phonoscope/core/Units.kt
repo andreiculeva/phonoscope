@@ -11,6 +11,8 @@ object Units {
         // "-0" is not a number anyone wants to read
         if (it.trimStart('-', '0', '.', ',').isEmpty()) it.trimStart('-') else it.replace('-', '−')
     }
+    private fun rest(v: Long, unit: String) = if (v == 0L) "" else " $v $unit"
+    fun mah(v: Float): String = "${n(v.toLong())} mAh"
     fun n(v: Long): String = String.format(Locale.getDefault(), "%,d", v)
 
     fun temp(c: Float, digits: Int = 1): String = if (fahrenheit) "${f(c * 9 / 5 + 32, digits)} °F" else "${f(c, digits)} °C"
@@ -39,9 +41,9 @@ object Units {
     fun span(ms: Long): String {
         val s = ms / 1000
         return when {
-            s >= 86400 -> "${s / 86400} d ${s % 86400 / 3600} h"
-            s >= 3600 -> "${s / 3600} h ${s % 3600 / 60} min"
-            s >= 60 -> "${s / 60} min ${s % 60} s"
+            s >= 86400 -> "${s / 86400} d" + rest(s % 86400 / 3600, "h")
+            s >= 3600 -> "${s / 3600} h" + rest(s % 3600 / 60, "min")
+            s >= 60 -> "${s / 60} min" + rest(s % 60, "s")
             else -> "$s s"
         }
     }

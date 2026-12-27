@@ -97,7 +97,7 @@ class AskView(a: MainActivity, item: Item) : LinearLayout(a) {
 
 /** A titled graph. */
 @SuppressLint("ViewConstructor")
-class StripBlock(c: Context, private val id: String, big: Boolean, onClick: (() -> Unit)?) : LinearLayout(c) {
+class StripBlock(c: Context, id: String, big: Boolean, private val title: Int = 0, onClick: (() -> Unit)?) : LinearLayout(c) {
     private val ids = id.split("+")
     private val name = c.label("", if (big) 17f else 16f, Kit.regular, Kit.c.dim)
     private val value = c.label("", if (big) 46f else 28f, Kit.figures)
@@ -135,7 +135,7 @@ class StripBlock(c: Context, private val id: String, big: Boolean, onClick: (() 
     fun update(find: (String) -> Item?) {
         val items = ids.map { find(it) }
         visibility = if (items.all { it == null }) View.GONE else View.VISIBLE
-        if (ids.size == 1) items[0]?.let { name.show(it.label); value.show(it.value); it.fmt?.let { f -> strip.fmt = f } }
+        if (ids.size == 1) items[0]?.let { name.show(if (title != 0) context.getString(title) else it.label); value.show(it.value); it.fmt?.let { f -> strip.fmt = f } }
         else items.forEachIndexed { k, i -> if (i != null) { keys[k * 2].show(i.label); keys[k * 2 + 1].show(i.value); i.fmt?.let { f -> strip.fmt = f } } }
         strip.names = if (ids.size > 1) items.map { it?.label.orEmpty() } else emptyList()
         strip.invalidate()

@@ -44,7 +44,8 @@ class SensorsProbe(c: Context) : Probe(c), SensorEventListener {
             if (x.minDelay > 0) "${Units.f(1e6f / x.minDelay)} Hz" else s(R.string.s_on_change))
         val twin = all.count { it.type == x.type } > 1
         val title = if (twin && x.isWakeUpSensor) s(R.string.s_wakeup, label) else label
-        val v = values[x]
+        // Some sensors answer with an absurd number until they have a real one
+        val v = values[x]?.takeIf { a -> a.isNotEmpty() && kotlin.math.abs(a[0]) < 1e7f }
         if (v == null) { out.row(id, title, note) { s(if (x.reportingMode == Sensor.REPORTING_MODE_ONE_SHOT) R.string.s_event else R.string.s_waiting) }; return }
         val unit = UNITS[x.type].orEmpty()
         fun u(f: Float) = if (unit.isEmpty()) trim(f) else "${trim(f)} $unit"

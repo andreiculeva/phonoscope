@@ -45,8 +45,8 @@ class LocationProbe(c: Context) : Probe(c), LocationListener {
             val f = fix
             if (Ask.LOCATION.granted(c) && on && f == null) row("loc.wait", R.string.l_position) { s(R.string.l_searching) }
             if (f != null) {
-                row("loc.lat", R.string.l_lat, secret = true) { "%.6f°".format(f.latitude) }
-                row("loc.lon", R.string.l_lon, secret = true) { "%.6f°".format(f.longitude) }
+                row("loc.lat", R.string.l_lat, secret = true) { degrees(f.latitude) }
+                row("loc.lon", R.string.l_lon, secret = true) { degrees(f.longitude) }
                 num("loc.acc", R.string.l_accuracy, f.accuracy.takeIf { f.hasAccuracy() }, R.string.l_accuracy_note) { "± ${Units.f(it)} m" }
                 num("loc.alt", R.string.l_altitude, if (f.hasAltitude()) f.altitude.toFloat() else null, R.string.l_altitude_note) { "${Units.f(it)} m" }
                 num("loc.speed", R.string.l_speed, if (f.hasSpeed()) f.speed * 3.6f else null) { "${Units.f(it, 1)} km/h" }
@@ -73,6 +73,8 @@ class LocationProbe(c: Context) : Probe(c), LocationListener {
             row("loc.providers", R.string.l_providers) { lm.allProviders.joinToString() }
         }
     }
+
+    private fun degrees(d: Double) = "%.6f°".format(d).replace('-', '−')
 
     override fun brief() = s(if (safe { lm.isLocationEnabled } == true) R.string.on else R.string.off)
 

@@ -42,7 +42,7 @@ class HeatProbe(c: Context) : Probe(c) {
         val report = if (unlocked) ThermalReport.parse(thermal.lines) else ThermalReport.EMPTY
         // The report names its sensors for people, the kernel does not, so it goes first
         val temps = report.temps + zoneTemps()
-        hottest = temps.filter { it.part != Part.OTHER }.maxByOrNull { it.celsius } ?: temps.maxByOrNull { it.celsius }
+        hottest = if (temps.isEmpty()) null else (temps.filter { it.part != Part.OTHER } + Temp(s(R.string.h_battery), Part.BATTERY, battery)).maxByOrNull { it.celsius }
 
         group(R.string.g_now) {
             add(Item("heat.status", s(R.string.h_status), statusName(status), level = when { status < 0 -> Level.NONE; status == 0 -> Level.GOOD; status <= 2 -> Level.WARN; else -> Level.BAD }, note = s(R.string.h_status_note)))

@@ -65,9 +65,9 @@ class StripView(c: Context, private val touch: Boolean) : View(c) {
         val mid = (hi + lo) / 2
         if (zero && lo == 0f) hi = max(hi, span) else if (zero && hi == 0f) lo = min(lo, -span) else { lo = min(lo, mid - span / 2); hi = max(hi, mid + span / 2) }
         // A step that people count in, and small squares of a fifth of it
-        val raw = (hi - lo) / 2.2f
+        val raw = (hi - lo) / 1.9f
         val ten = 10f.pow(floor(log10(raw)))
-        val step = (listOf(1f, 2f, 5f, 10f).firstOrNull { it * ten >= raw } ?: 10f) * ten
+        val step = (listOf(5f, 2f, 1f).firstOrNull { it * ten <= raw } ?: 1f) * ten
         val small = step / 5
         val bottom = floor(lo / small - 0.6f) * small; val top = ceil(hi / small + 0.6f) * small
         fun y(v: Float) = h - (v - bottom) / (top - bottom) * h

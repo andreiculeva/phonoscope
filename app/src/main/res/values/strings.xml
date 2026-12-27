@@ -54,7 +54,7 @@
     <string name="ask_body">Physical activity</string>
     <string name="ask_body_why">Shows the live step counter.</string>
     <string name="ask_unlock">Hidden temperatures</string>
-    <string name="ask_unlock_why">Android hides the processor, graphics, modem and other temperatures from apps. A computer can unlock them, once and for all.</string>
+    <string name="ask_unlock_why">Android hides the processor, graphics, modem and other temperatures from apps. A computer can unlock them, and once is enough.</string>
     <string name="f_reading">Taking the first readings</string>
     <string name="f_good">Your phone is doing well.</string>
     <string name="f_good_charging">Your phone is doing well, and charging.</string>
@@ -258,6 +258,14 @@
     <string name="d_kind">Kind of chip</string>
     <string name="d_removable">Removable</string>
     <string name="d_brief">%s free</string>
+    <string name="b_short_in_est">Charging, estimate</string>
+    <string name="b_short_out_est">Discharging, estimate</string>
+    <string name="home_cpu">Processor clock</string>
+    <string name="home_memory">Memory in use</string>
+    <string name="g_more_battery">More about the battery</string>
+    <string name="ask_battery">Hidden battery details</string>
+    <string name="ask_battery_why">Android keeps the capacity it measured, the day the battery was made and its first use to itself. A computer can unlock them where the phone has them.</string>
+    <string name="see_temperatures">See the temperatures</string>
     <string name="g_address">Addresses</string>
     <string name="g_traffic">Since the phone was turned on</string>
     <string name="g_wifi_can">What the Wi‑Fi chip can do</string>

@@ -13,11 +13,21 @@ class UnlockScreen(a: MainActivity) : Screen(a) {
     override val route = "unlock"
     override val sections = setOf(Section.HEAT)
     private lateinit var state: TextView
+    private lateinit var steps: Page
+    private lateinit var seeThem: View
     private var was: Boolean? = null
 
     override fun build(): View = page(bar(a.getString(R.string.ask_unlock))) {
         state = a.label("", 18f, Kit.semi).apply { setPadding(dp(20), dp(8), dp(20), dp(12)) }
         addView(state)
+        seeThem = a.button(R.string.see_temperatures, true) { a.pop(); a.show(Section.HEAT) }
+        addView(seeThem, lp(WRAP, WRAP, l = dp(20), t = dp(4)))
+        steps = Page(a)
+        addView(steps)
+        steps.guide()
+    }
+
+    private fun Page.guide() {
         addView(words(a.getString(R.string.unlock_intro), dim = false))
         addView(words(a.getString(R.string.unlock_safe)), lp(MATCH, WRAP, t = dp(10)))
         for ((title, text) in listOf(R.string.unlock_1 to R.string.unlock_1_how, R.string.unlock_2 to R.string.unlock_2_how, R.string.unlock_3 to R.string.unlock_3_how)) {
@@ -47,6 +57,9 @@ class UnlockScreen(a: MainActivity) : Screen(a) {
         if (on == was) return
         if (was == false) Engine.permissionsChanged()
         was = on
+        steps.visibility = if (on) View.GONE else View.VISIBLE
+        seeThem.visibility = if (on) View.VISIBLE else View.GONE
+        if (on) scroll.scrollTo(0, 0)
         state.show(a.getString(if (on) R.string.unlock_on else R.string.unlock_off))
         state.setTextColor(if (on) Kit.c.accent else Kit.c.ink)
     }

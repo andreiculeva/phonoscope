@@ -16,7 +16,7 @@ class SectionScreen(a: MainActivity, private val section: Section, private var f
     private var shape = ""
 
     override fun build(): View = page(bar(a.getString(section.title))) {
-        for (id in section.strips) StripBlock(a, id, true, null).also { it.visibility = View.GONE; strips += it; addView(it, lp(MATCH, WRAP, b = dp(8))) }
+        for (id in section.strips) StripBlock(a, id, true, onClick = null).also { it.visibility = View.GONE; strips += it; addView(it, lp(MATCH, WRAP, b = dp(8))) }
         body = a.column()
         addView(body, lp(MATCH, WRAP))
     }

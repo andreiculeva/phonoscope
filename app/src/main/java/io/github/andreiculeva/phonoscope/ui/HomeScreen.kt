@@ -31,7 +31,7 @@ class HomeScreen(a: MainActivity) : Screen(a) {
             findings = a.column { setPadding(0, dp(6), 0, 0) }
             body = AnatomyView(a) { a.push(SectionScreen(a, it)) }
             addView(headline); addView(findings); addView(body, lp(MATCH, WRAP, t = dp(18), b = dp(14)))
-            for ((id, s) in STRIPS) StripBlock(a, id, false) { a.push(SectionScreen(a, s)) }.also { strips += it; addView(it, lp(MATCH, WRAP)) }
+            for ((id, s, title) in STRIPS) StripBlock(a, id, false, title) { a.push(SectionScreen(a, s)) }.also { strips += it; addView(it, lp(MATCH, WRAP)) }
             addView(heading(a.getString(R.string.everything)).apply { setPadding(dp(20), dp(34), dp(20), dp(6)) })
             for (s in Section.entries) addView(line(s))
         }
@@ -71,6 +71,6 @@ class HomeScreen(a: MainActivity) : Screen(a) {
     }
 
     private companion object {
-        val STRIPS = listOf("battery.power" to Section.BATTERY, "battery.temp" to Section.BATTERY, "cpu.average" to Section.PROCESSOR, "memory.used" to Section.MEMORY, "net.down+net.up" to Section.NETWORK)
+        val STRIPS = listOf(Triple("battery.power", Section.BATTERY, 0), Triple("battery.temp", Section.BATTERY, 0), Triple("cpu.average", Section.PROCESSOR, R.string.home_cpu), Triple("memory.used", Section.MEMORY, R.string.home_memory), Triple("net.down+net.up", Section.NETWORK, 0))
     }
 }

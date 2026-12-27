@@ -53,8 +53,8 @@ class MainActivity : Activity() {
             setBackgroundColor(Kit.c.ground)
             setOnApplyWindowInsetsListener { v, i ->
                 @Suppress("DEPRECATION")
-                if (Build.VERSION.SDK_INT >= 30) i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()).let { v.setPadding(it.left, it.top, it.right, 0) }
-                else v.setPadding(i.systemWindowInsetLeft, i.systemWindowInsetTop, i.systemWindowInsetRight, 0)
+                if (Build.VERSION.SDK_INT >= 30) i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()).let { v.setPadding(it.left, it.top, it.right, buttons(i)) }
+                else v.setPadding(i.systemWindowInsetLeft, i.systemWindowInsetTop, i.systemWindowInsetRight, buttons(i))
                 i
             }
         }
@@ -78,9 +78,16 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); out.putStringArrayList("routes", ArrayList(stack.map { it.route })) }
 
-    fun bottomInset(i: WindowInsets): Int =
+    /** Height of the three navigation buttons, which nothing may show through. Zero with gestures. */
+    private fun buttons(i: WindowInsets): Int =
         @Suppress("DEPRECATION")
-        if (Build.VERSION.SDK_INT >= 30) i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime()).bottom else i.systemWindowInsetBottom
+        if (Build.VERSION.SDK_INT >= 30) i.getInsets(WindowInsets.Type.tappableElement()).bottom else i.tappableElementInsets.bottom
+
+    fun bottomInset(i: WindowInsets): Int {
+        @Suppress("DEPRECATION")
+        val all = if (Build.VERSION.SDK_INT >= 30) i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime()).bottom else i.systemWindowInsetBottom
+        return (all - buttons(i)).coerceAtLeast(0)
+    }
 
     private fun add(s: Screen) { stack += s; host.addView(s.view, FrameLayout.LayoutParams(MATCH, MATCH)); s.view.requestApplyInsets() }
 
@@ -106,6 +113,9 @@ class MainActivity : Activity() {
         s.view.translationX = host.width * 0.12f; s.view.alpha = 0f
         s.view.animate().translationX(0f).alpha(1f).setDuration(180).setInterpolator(DecelerateInterpolator(1.6f)).withEndAction { if (stack.lastOrNull() === s) below.visibility = View.GONE }
     }
+
+    /** Goes to a section, unless it is already the page on top. */
+    fun show(s: Section) { SectionScreen(this, s).let { if (stack.last().route != it.route) push(it) } }
 
     fun pop() {
         if (stack.size < 2) { finish(); return }

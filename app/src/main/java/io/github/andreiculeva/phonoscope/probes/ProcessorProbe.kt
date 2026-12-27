@@ -18,7 +18,8 @@ import io.github.andreiculeva.phonoscope.core.*
 
 class ProcessorProbe(c: Context) : Probe(c) {
     private val cores = Runtime.getRuntime().availableProcessors().let { n -> maxOf(n, (0..31).takeWhile { java.io.File("/sys/devices/system/cpu/cpu$it").exists() }.size) }
-    private fun freqFile(core: Int, name: String) = read("/sys/devices/system/cpu/cpu$core/cpufreq/$name")?.toFloatOrNull()?.div(1000f)
+    /** In MHz. No core runs below 50, so less than that is a placeholder. */
+    private fun freqFile(core: Int, name: String) = read("/sys/devices/system/cpu/cpu$core/cpufreq/$name")?.toFloatOrNull()?.div(1000f)?.takeIf { it >= 50 }
     private val max = FloatArray(cores) { freqFile(it, "cpuinfo_max_freq") ?: 0f }
     private val min = FloatArray(cores) { freqFile(it, "cpuinfo_min_freq") ?: 0f }
     private val now = FloatArray(cores)

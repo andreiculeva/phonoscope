@@ -53,7 +53,7 @@
     <string name="ask_body">Attività fisica</string>
     <string name="ask_body_why">Mostra il contapassi in tempo reale.</string>
     <string name="ask_unlock">Temperature nascoste</string>
-    <string name="ask_unlock_why">Android nasconde alle app le temperature di processore, grafica, modem e altro. Un computer può sbloccarle, una volta per tutte.</string>
+    <string name="ask_unlock_why">Android nasconde alle app le temperature di processore, grafica, modem e altro. Un computer può sbloccarle, e basta farlo una volta.</string>
     <string name="f_reading">Sto prendendo le prime misure</string>
     <string name="f_good">Il tuo telefono sta bene.</string>
     <string name="f_good_charging">Il tuo telefono sta bene ed è in carica.</string>
@@ -257,6 +257,14 @@
     <string name="d_kind">Tipo di chip</string>
     <string name="d_removable">Rimovibile</string>
     <string name="d_brief">%s liberi</string>
+    <string name="b_short_in_est">In carica, stima</string>
+    <string name="b_short_out_est">In scarica, stima</string>
+    <string name="home_cpu">Frequenza processore</string>
+    <string name="home_memory">Memoria in uso</string>
+    <string name="g_more_battery">Altro sulla batteria</string>
+    <string name="ask_battery">Dettagli nascosti della batteria</string>
+    <string name="ask_battery_why">Android tiene per sé la capacità misurata, la data di produzione e il primo utilizzo. Un computer può sbloccarli, se il telefono li ha.</string>
+    <string name="see_temperatures">Vedi le temperature</string>
     <string name="g_address">Indirizzi</string>
     <string name="g_traffic">Da quando il telefono è acceso</string>
     <string name="g_wifi_can">Cosa sa fare il chip Wi‑Fi</string>

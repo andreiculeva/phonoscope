@@ -71,13 +71,13 @@ def page(name, scrolls=0):
     healthy(name)
 
 try:
-    adb("install", "-g" if False else "-r", APK)
+    adb("install", "-r", APK)
     adb("logcat", "-c", check=False)
     sh("settings put system screen_off_timeout 1800000"); sh("cmd uimode night no", check=False)
     sh("dumpsys battery unplug; dumpsys battery set level 78; dumpsys battery set temp 314", check=False)
 
     sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(25)
-    page("home", 3)
+    expect("Phonoscope", "Discharging speed"); page("home", 3)
     expect("Everything")
 
     for s in SECTIONS:
@@ -107,7 +107,7 @@ try:
     # An ill phone, in the dark, plugged in
     sh("cmd uimode night yes", check=False)
     sh("dumpsys battery reset; dumpsys battery set ac 1; dumpsys battery set status 2; dumpsys battery set level 12; dumpsys battery set temp 463", check=False)
-    fresh(None, 20); page("dark-hot", 2); expect("The battery is hot")
+    fresh(None, 20); expect("The battery is hot", "Charging speed"); page("dark-hot", 2)
     fresh("section:HEAT", 8); page("dark-heat")
 
     # Large text, and Italian
@@ -115,6 +115,17 @@ try:
     sh(f"cmd locale set-app-locales {PKG} --locales it-IT", check=False)
     fresh(None, 15); page("large-italian", 1); fresh("section:BATTERY", 8); page("large-italian-battery", 1)
     sh("settings put system font_scale 1.0")
+
+    # A phone that does not report its current: the speed is worked out from the percentage, and says so
+    sh(f"cmd locale set-app-locales {PKG} --locales en-US", check=False); sh("cmd uimode night no", check=False)
+    adb("root", check=False); time.sleep(6); adb("wait-for-device")
+    d = f"/data/data/{PKG}"; sh(f"am force-stop {PKG}")
+    open("power.xml", "w").write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map><boolean name=\"blind\" value=\"true\" /></map>")
+    adb("push", "power.xml", f"{d}/shared_prefs/power.xml"); sh(f"chown $(stat -c %u:%g {d}) {d}/shared_prefs/power.xml && restorecon {d}/shared_prefs/power.xml")
+    sh("dumpsys battery unplug; dumpsys battery set level 64"); fresh(None, 10); page("no-current")
+    for level in (63, 62, 61): sh(f"dumpsys battery set level {level}"); time.sleep(12)
+    expect("estimate"); page("estimate"); go("section:BATTERY", 3); expect("Discharging speed, estimate"); page("estimate-battery")
+    sh("dumpsys battery reset")
 
     # Turned on its side
     sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); fresh(None, 8); page("landscape")

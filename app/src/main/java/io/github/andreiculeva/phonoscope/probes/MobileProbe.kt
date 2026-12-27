@@ -62,8 +62,8 @@ class MobileProbe(c: Context) : Probe(c) {
         }
         group(R.string.g_cell) {
             if (c.has(android.Manifest.permission.ACCESS_FINE_LOCATION)) tm.allCellInfo?.filter { it.isRegistered }?.forEachIndexed { k, i ->
-                when (val id = i.cellIdentity) {
-                    is CellIdentityLte -> {
+                when (i) {
+                    is CellInfoLte -> i.cellIdentity.let { id ->
                         row("cell$k.id", R.string.c_cell_id, secret = true) { "${id.ci}, eNB ${id.ci shr 8}".takeIf { id.ci != Int.MAX_VALUE } }
                         row("cell$k.tac", "TAC", secret = true) { ok(id.tac)?.toInt()?.toString() }
                         row("cell$k.pci", "PCI") { ok(id.pci)?.toInt()?.toString() }
@@ -71,14 +71,14 @@ class MobileProbe(c: Context) : Probe(c) {
                         if (Build.VERSION.SDK_INT >= 30) row("cell$k.band", R.string.c_band) { id.bands.joinToString { "B$it" } }
                         row("cell$k.width", R.string.c_width) { ok(id.bandwidth)?.let { "${Units.f(it / 1000)} MHz" } }
                     }
-                    is CellIdentityNr -> {
+                    is CellInfoNr -> (i.cellIdentity as CellIdentityNr).let { id ->
                         row("cell$k.id", R.string.c_cell_id, secret = true) { id.nci.takeIf { it != Long.MAX_VALUE }?.toString() }
                         row("cell$k.tac", "TAC", secret = true) { ok(id.tac)?.toInt()?.toString() }
                         row("cell$k.pci", "PCI") { ok(id.pci)?.toInt()?.toString() }
                         row("cell$k.arfcn", "NR‑ARFCN") { ok(id.nrarfcn)?.toInt()?.toString() }
                         if (Build.VERSION.SDK_INT >= 30) row("cell$k.band", R.string.c_band) { id.bands.joinToString { "n$it" } }
                     }
-                    else -> row("cell$k.raw", R.string.c_cell_id, secret = true) { id.toString().substringAfter("{").trimEnd('}').take(90) }
+                    else -> row("cell$k.raw", R.string.c_cell_id, secret = true) { i.toString().substringAfter("CellIdentity").substringAfter("{").substringBefore("}").take(90) }
                 }
             } else ask(Ask.LOCATION)
         }

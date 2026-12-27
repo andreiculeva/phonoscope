@@ -25,6 +25,9 @@ class BatteryProbe(c: Context) : Probe(c) {
     private val stats = Dump("batterystats", arrayOf("--charged"), 600_000) { "Max learned battery capacity" in it }
     private val rails = if (Build.VERSION.SDK_INT >= 35) safe { Rails(c) } else null
 
+    /** Set by the emulator test, to see the app on a phone that reports no current. */
+    private val blind = prefs.getBoolean("blind", false)
+
     private var level = Float.NaN
     private var temp = Float.NaN
     private var charging = false
@@ -56,15 +59,15 @@ class BatteryProbe(c: Context) : Probe(c) {
         val msToEmpty = if (!plugged && Build.VERSION.SDK_INT >= 31) safe { pm.batteryDischargePrediction?.toMillis() } else null
         val capacity = if (designMah > 0) designMah else counter?.let { if (level >= 20) it / 10f / level else 0f } ?: 0f
 
-        power = meter.feed(PowerMeter.Input(now, safe { bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) },
-            counter, level, volts, charging, plugged, capacity, msToFull, msToEmpty))
+        power = meter.feed(PowerMeter.Input(now, if (blind) null else safe { bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) },
+            if (blind) null else counter, level, volts, charging, plugged, capacity, msToFull, msToEmpty))
         remember()
         if (!power.milliamps.isNaN()) { recent.addLast(power.milliamps); if (recent.size > 30) recent.removeFirst() } else recent.clear()
 
         group(R.string.g_now) {
             power(this)
             num("battery.level", R.string.b_level, level, level = if (level <= 15 && !plugged) Level.WARN else Level.NONE) { Units.percent(it) }
-            row("battery.status", R.string.b_status) { s(when (status) {
+            row("battery.status", R.string.b_status) { s(when (if (plugged) status else BatteryManager.BATTERY_STATUS_DISCHARGING) {
                 BatteryManager.BATTERY_STATUS_CHARGING -> R.string.b_charging
                 BatteryManager.BATTERY_STATUS_DISCHARGING -> R.string.b_discharging
                 BatteryManager.BATTERY_STATUS_FULL -> R.string.b_full
@@ -139,16 +142,17 @@ class BatteryProbe(c: Context) : Probe(c) {
             row("battery.tech", R.string.b_tech) { i.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY)?.takeIf { it != "Unknown" } }
         }
         group(R.string.g_capacity) {
-            num("battery.charge", R.string.b_charge, counter?.div(1000f), R.string.b_charge_note) { "${Units.f(it)} mAh" }
-            row("battery.design", R.string.b_design, R.string.b_design_note) { designMah.takeIf { it > 0 }?.let { "${Units.f(it)} mAh" } }
-            row("battery.learned", R.string.b_learned, R.string.b_learned_note) { learned()?.let { "${Units.f(it)} mAh" } }
-            row("battery.fullnow", R.string.b_fullnow, R.string.b_fullnow_note) { fullMah?.let { "≈ ${Units.f(it)} mAh" } }
+            num("battery.charge", R.string.b_charge, counter?.div(1000f), R.string.b_charge_note) { Units.mah(it) }
+            row("battery.design", R.string.b_design, R.string.b_design_note) { designMah.takeIf { it > 0 }?.let { Units.mah(it) } }
+            row("battery.learned", R.string.b_learned, R.string.b_learned_note) { learned()?.let { Units.mah(it) } }
+            row("battery.fullnow", R.string.b_fullnow, R.string.b_fullnow_note) { fullMah?.let { "≈ ${Units.mah(it)}" } }
             row("battery.energy", R.string.b_energy) {
                 val nwh = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER)
                 if (nwh > 0) "${Units.f(nwh / 1e9f, 2)} Wh" else counter?.let { "≈ ${Units.f(it / 1e6f * volts, 2)} Wh" }
             }
-            if (Ask.UNLOCK.granted(c)) stats.refresh(now) else ask(Ask.UNLOCK)
+            if (Ask.UNLOCK.granted(c)) stats.refresh(now)
         }
+        if (!Ask.UNLOCK.granted(c)) group(R.string.g_more_battery) { add(Item("ask.battery", s(R.string.ask_battery), "", note = s(R.string.ask_battery_why), ask = Ask.UNLOCK)) }
         rails?.let { r ->
             r.poll()
             group(R.string.g_rails) { for ((name, w) in r.watts()) num("rail.$name", name, w, s(R.string.b_rail_note)) { if (it < 1) "${Units.f(it * 1000)} mW" else Units.watts(it) } }

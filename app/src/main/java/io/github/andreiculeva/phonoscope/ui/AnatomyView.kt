@@ -63,7 +63,7 @@ class AnatomyView(c: Context, private val open: (Section) -> Unit) : ViewGroup(c
             else -> {
                 val est = v.power == PowerSource.ESTIMATED
                 val into = if (v.watts.isNaN()) v.charging else v.watts > 0
-                k.name.show(context.getString(if (into) (if (est) R.string.b_speed_in_est else R.string.b_speed_in) else if (est) R.string.b_speed_out_est else R.string.b_speed_out))
+                k.name.show(context.getString(if (into) (if (est) R.string.b_short_in_est else R.string.b_speed_in) else if (est) R.string.b_short_out_est else R.string.b_speed_out))
                 k.value.show(if (v.watts.isNaN()) context.getString(R.string.b_speed_wait) else (if (est) "≈ " else "") + Units.watts(v.watts))
             }
         }
@@ -73,7 +73,8 @@ class AnatomyView(c: Context, private val open: (Section) -> Unit) : ViewGroup(c
     override fun onMeasure(wSpec: Int, hSpec: Int) {
         val w = MeasureSpec.getSize(wSpec)
         val bw = min(dpf(158f), w * 0.40f)
-        val h = max(bw * 2.06f, dpf(54f) * callouts.size) + dpf(8f)
+        // Larger text needs taller lines, and the phone grows with them
+        val h = max(bw * 2.06f, dpf(54f) * max(1f, resources.configuration.fontScale * .95f) * callouts.size) + dpf(8f)
         val left = dpf(20f) + bw + dpf(26f)
         for (k in callouts) k.box.measure(MeasureSpec.makeMeasureSpec((w - left - dpf(12f)).toInt(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(((h - dpf(8f)) / callouts.size).toInt(), MeasureSpec.EXACTLY))
         setMeasuredDimension(w, h.toInt())
