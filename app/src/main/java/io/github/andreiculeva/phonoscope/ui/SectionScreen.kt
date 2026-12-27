@@ -1,6 +1,8 @@
 package io.github.andreiculeva.phonoscope.ui
 
 import android.annotation.SuppressLint
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.widget.LinearLayout
 import io.github.andreiculeva.phonoscope.MainActivity
@@ -91,7 +93,7 @@ class KeysView(private val a: MainActivity, val ids: List<String>) : LinearLayou
                 val id = two.getOrNull(k)
                 if (id == null) { addView(View(a), lp(0, 1, 1f)); continue }
                 val f = FigureView(a, 25f, tagged).apply { setPadding(dp(8), dp(8), dp(8), dp(10)); isFocusable = true; accessibilityDelegate = AsButton }
-                figures[id] = f; addView(f, lp(0, WRAP, 1f))
+                figures[id] = f; addView(f, lp(0, MATCH, 1f))
                 if (!pair) f.setOnClickListener { select(id); update(now) }
             }
         })
@@ -109,7 +111,7 @@ class KeysView(private val a: MainActivity, val ids: List<String>) : LinearLayou
 
     fun update(items: Map<String, Item>) {
         now = items
-        for ((id, f) in figures) { val i = items[id]; f.show((if (pair) (if (id == ids[0]) "● " else "○ ") else "") + (i?.label ?: names[id].orEmpty()), i); if (i != null) names[id] = i.label }
+        for ((id, f) in figures) { val i = items[id]; if (i != null) names[id] = i.label; f.show(key(id), i) }
         if (!pair && chosen.isEmpty()) select(ids.firstOrNull { items[it]?.num?.isNaN() == false } ?: ids[0])
         val i = items[if (pair) ids[0] else chosen]
         note.show(i?.note.orEmpty()); note.visibility = if (i?.note == null) View.GONE else View.VISIBLE
@@ -120,6 +122,12 @@ class KeysView(private val a: MainActivity, val ids: List<String>) : LinearLayou
         i?.fmt?.let { chart.fmt = it }
         chart.estimate = i?.kind == Kind.ESTIMATE
         chart.invalidate()
+    }
+
+    /** With two lines on one graph, each name carries the colour of its line. */
+    private fun key(id: String): CharSequence {
+        val name = names[id].orEmpty()
+        return if (!pair) name else SpannableString("●  $name").apply { setSpan(ForegroundColorSpan(if (id == ids[0]) Kit.c.trace else Kit.c.trace2), 0, 1, 0) }
     }
 
     private val names = HashMap<String, String>()

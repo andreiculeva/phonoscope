@@ -49,5 +49,8 @@ class Rails(c: Context) {
     }
 
     /** Hungriest name order would jump about, so they keep the order of the alphabet. */
-    fun watts(): List<Pair<String, Float>> = now.entries.filter { it.value >= 0 }.sortedBy { it.key }.map { it.key to it.value }
+    fun watts(): List<Pair<String, Float>> = now.entries.filter { it.value >= 0 }.map { nice(it.key) to it.value }.sortedBy { it.first }
+
+    /** "[VSYS_PWR_DISPLAY]:Display" is the meter and the part. People want the part. */
+    private fun nice(name: String): String { val short = name.substringAfter("]:").ifEmpty { name }; return if (now.keys.count { it.substringAfter("]:") == short } > 1) name else short }
 }

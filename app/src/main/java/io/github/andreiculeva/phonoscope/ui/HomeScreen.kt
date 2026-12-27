@@ -83,14 +83,15 @@ class HomeScreen(a: MainActivity) : Screen(a) {
         val battery = data[Section.BATTERY].orEmpty().flatMap { it.items }.associateBy { it.id }
         battery["battery.level"].let { charge.show(a.getString(R.string.sec_battery), it) }
         battery["battery.power"].let { power.show(a.getString(if (it != null && (if (it.num.isNaN()) v.charging else it.num > 0)) R.string.short_in else R.string.short_out), it) }
-        battery["battery.status"]?.let { state.show(it.value) }
+        // Beside "Charging" the charger is the news, otherwise the state is
+        battery[if (v.charging) "battery.plug" else "battery.status"]?.let { state.show(it.value) }
         battery["battery.temp"].let { temp.show(a.getString(R.string.temperature), it) }
         battery["battery.left"].let { remaining.show(a.getString(if (v.plugged) R.string.short_full else R.string.short_left), it) }
         level.share = v.level / 100
         level.color = if (v.level <= 15 && !v.plugged) Kit.c.bad else Kit.c.trace
 
         val top = v.coreMax.maxOrNull() ?: 0f
-        if (v.cpuGhz.isNaN()) cpu.show(a.resources.getQuantityString(R.plurals.p_brief, v.coreMax.size, v.coreMax.size), a.getString(R.string.clock_hidden), 0f)
+        if (v.cpuGhz.isNaN()) cpu.show(a.resources.getQuantityString(R.plurals.p_brief, v.coreMax.size, v.coreMax.size), a.getString(R.string.clock_hidden), Float.NaN)
         else cpu.show(Units.ghz(v.cpuGhz), a.getString(R.string.cores_up_to, v.coreMax.size, Units.mhz(top)), if (top > 0) v.cpuGhz * 1000 / top else 0f)
         when {
             !v.hottest.isNaN() -> heat.show(Units.temp(v.hottest), a.getString(R.string.hottest, v.hottestName), v.hottest / 100, if (v.thermalStatus >= 3) Level.BAD else if (v.thermalStatus > 0) Level.WARN else Level.NONE)
@@ -151,7 +152,7 @@ class Part(c: Context, val section: Section?, barred: Boolean = true) : LinearLa
         val color = if (worry) Kit.c.of(level) else Kit.c.ink
         if ("$value$color" != last) { last = "$value$color"; figure.setTextColor(color); figure.text = Kit.figure(value, if (worry) color else Kit.c.dim) }
         sub.show(below)
-        bar?.let { it.share = share; it.color = if (worry) Kit.c.of(level) else Kit.c.trace }
+        bar?.let { it.visibility = if (share.isNaN()) View.GONE else View.VISIBLE; it.share = share; it.color = if (worry) Kit.c.of(level) else Kit.c.trace }
         contentDescription = "$title: $value, $below"
     }
 }

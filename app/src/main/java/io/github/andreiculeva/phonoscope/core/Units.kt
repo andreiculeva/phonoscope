@@ -13,7 +13,7 @@ object Units {
     }
     private fun rest(v: Long, unit: String) = if (v == 0L) "" else " $v $unit"
     fun mah(v: Float): String = "${n(v.toLong())} mAh"
-    fun n(v: Long): String = String.format(Locale.getDefault(), "%,d", v)
+    fun n(v: Long): String = String.format(Locale.getDefault(), "%,d", v).replace('-', '−')
 
     fun temp(c: Float, digits: Int = 1): String = if (fahrenheit) "${f(c * 9 / 5 + 32, digits)} °F" else "${f(c, digits)} °C"
     fun tempDelta(c: Float): String = if (fahrenheit) "${f(c * 9 / 5, 1)} °F" else "${f(c, 1)} °C"

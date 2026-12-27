@@ -87,7 +87,7 @@ try:
     sh("dumpsys battery unplug; dumpsys battery set level 78; dumpsys battery set temp 314", check=False)
 
     sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(25)
-    expect("Phonoscope", "Discharging speed", "Measured", "Processor", "Storage"); still("home"); page("home", 1)
+    expect("Phonoscope", "Discharging", "Measured", "Processor", "Storage"); still("home"); page("home", 1)
 
     for s in SECTIONS:
         fresh(f"section:{s}", 9)
@@ -97,7 +97,7 @@ try:
     # A reading opens and explains itself
     fresh("section:BATTERY", 12); tap(next(t for t in texts() if t.startswith("Voltage"))); page("battery-open")
 
-    fresh("section:BATTERY", 40); tap(next(t for t in texts() if t.startswith("Temperature") or t.startswith("Battery temperature"))); time.sleep(2); page("battery-temperature")
+    fresh("section:BATTERY", 40); tap(next(t for t in texts() if t.startswith("Temperature"))); time.sleep(2); page("battery-temperature")
 
     # The unlock, the way a computer does it
     fresh("unlock"); page("unlock", 1)
@@ -119,7 +119,7 @@ try:
     # An ill phone, in the dark, plugged in
     sh("cmd uimode night yes", check=False)
     sh("dumpsys battery reset; dumpsys battery set ac 1; dumpsys battery set status 2; dumpsys battery set level 12; dumpsys battery set temp 463", check=False)
-    fresh(None, 20); expect("The battery is hot", "Charging speed"); page("dark-hot", 2)
+    fresh(None, 20); expect("The battery is hot", "Charging"); page("dark-hot", 2)
     fresh("section:HEAT", 8); page("dark-heat")
 
     # Large text, and Italian

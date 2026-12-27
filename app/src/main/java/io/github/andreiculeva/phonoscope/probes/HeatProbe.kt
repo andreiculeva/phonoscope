@@ -64,7 +64,7 @@ class HeatProbe(c: Context) : Probe(c) {
         group(R.string.g_cooling) {
             report.cooling.forEachIndexed { n, (name, step) -> num("cool.$n.$name", name, step.toFloat(), s(R.string.h_cooling_note), if (step > 0) Level.WARN else Level.NONE) { if (it <= 0) s(R.string.h_cooling_off) else s(R.string.h_cooling_step, Units.f(it)) } }
         }
-        if (temps.isEmpty() && unlocked) group(R.string.g_more_temps) { row("heat.none", R.string.h_none) { s(R.string.h_none_value) } }
+        if (temps.isEmpty() && unlocked && thermal.lines.isNotEmpty()) group(R.string.g_more_temps) { row("heat.none", R.string.h_none) { s(R.string.h_none_value) } }
     }
 
     fun statusName(s: Int) = s(when (s) {

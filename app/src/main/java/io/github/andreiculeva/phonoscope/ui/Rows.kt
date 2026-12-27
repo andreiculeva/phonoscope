@@ -195,9 +195,11 @@ class FigureView(c: Context, size: Float, tagged: Boolean) : LinearLayout(c) {
         tag?.let { addView(it, lp(WRAP, WRAP, t = dp(6))) }
     }
 
-    fun show(label: String, i: Item?) = show(label, i?.shown ?: GONE_VALUE, i?.level ?: Level.NONE, i?.kind ?: Kind.PLAIN)
+    init { gravity = Gravity.BOTTOM }
 
-    fun show(label: String, text: String, level: Level = Level.NONE, kind: Kind = Kind.PLAIN) {
+    fun show(label: CharSequence, i: Item?) = show(label, i?.shown ?: GONE_VALUE, i?.level ?: Level.NONE, i?.kind ?: Kind.PLAIN)
+
+    fun show(label: CharSequence, text: String, level: Level = Level.NONE, kind: Kind = Kind.PLAIN) {
         name.show(label)
         val worry = level == Level.WARN || level == Level.BAD
         val color = if (worry) Kit.c.of(level) else if (kind == Kind.ESTIMATE) Kit.c.estimate else Kit.c.ink

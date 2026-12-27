@@ -88,13 +88,12 @@
     <string name="b_speed_note_level">This phone does not report its current. The app works this out from how long each percent takes.</string>
     <string name="b_speed_note_prediction" formatted="false">This phone does not report its current. For now this comes from the time Android thinks is left. It gets better once the charge has moved by 2%.</string>
     <string name="b_speed_note_none" formatted="false">This phone does not report its current. An estimate appears once the charge has moved by 2%.</string>
-    <string name="b_temp">Battery temperature</string>
-    <string name="b_temp_note">20 to 35 °C is comfortable. Above 40 °C the battery ages faster, and above 45 °C most phones stop charging.</string>
+    <string name="b_temp_note">20 to 35 °C is comfortable. Above 40 °C the battery ages faster, and above 45 °C most phones stop charging.</string>
     <string name="b_current">Current</string>
     <string name="b_current_note">Above zero the battery fills, below zero it empties.</string>
     <string name="b_estimate_note">Worked out from how the charge changes. This phone does not report its current.</string>
     <string name="b_voltage">Voltage</string>
-    <string name="b_voltage_note">A lithium battery sits near 4.4 V when full and 3.4 V when empty, and dips while the phone works hard.</string>
+    <string name="b_voltage_note">A lithium battery sits near 4.4 V when full and 3.4 V when empty, and dips while the phone works hard.</string>
     <string name="b_to_full">Full in</string>
     <string name="b_to_full_note">Android’s own prediction.</string>
     <string name="b_to_empty">Time left</string>
@@ -153,7 +152,7 @@
     <string name="h_s6">Shutting down</string>
     <string name="h_battery_now">Battery</string>
     <string name="h_hottest">Hottest part</string>
-    <string name="h_hottest_note">The sensor named %s. Chips run far hotter than the case: 60 to 90 °C under load is normal.</string>
+    <string name="h_hottest_note">The sensor named %s. Chips run far hotter than the case: 60 to 90 °C under load is normal.</string>
     <string name="h_headroom">Heat used up</string>
     <string name="h_headroom_note" formatted="false">How close the phone is to slowing down. At 100% it cuts its speed. Android updates this every 10 seconds.</string>
     <string name="g_more_temps">More temperatures</string>
@@ -314,7 +313,7 @@
     <string name="w_on">Turned on</string>
     <string name="w_name">Name</string>
     <string name="w_signal">Signal</string>
-    <string name="w_signal_note">Closer to zero is stronger. −50 dBm is excellent, −67 is good, below −80 is weak.</string>
+    <string name="w_signal_note">Closer to zero is stronger. −50 dBm is excellent, −67 is good, below −80 is weak.</string>
     <string name="w_link_down">Link speed, down</string>
     <string name="w_link_up">Link speed, up</string>
     <string name="w_link_note">How fast phone and router talk. The internet line behind it can be slower.</string>
@@ -334,7 +333,7 @@
     <string name="c_operator">Operator</string>
     <string name="c_type">Network</string>
     <string name="c_signal">Signal</string>
-    <string name="c_signal_note">Closer to zero is stronger. On 4G and 5G, −80 dBm is excellent and below −115 barely works.</string>
+    <string name="c_signal_note">Closer to zero is stronger. On 4G and 5G, −80 dBm is excellent and below −115 barely works.</string>
     <string name="c_level">Bars</string>
     <string name="c_level_of">%d of 4</string>
     <string name="c_data">Mobile data</string>
@@ -372,12 +371,11 @@
     <string name="s_note">%1$s by %2$s. Draws %3$s mA. Range up to %4$s, resolution %5$s, speed %6$s.</string>
     <string name="s_on_change">only on change</string>
     <string name="s_event">Waits for an event</string>
-    <string name="s_waiting">No reading yet</string>
     <string name="s_wakeup">%s, also when asleep</string>
     <string name="s_near">Something near</string>
     <string name="s_far">Nothing near</string>
     <string name="s_altitude">Altitude</string>
-    <string name="s_altitude_note">Worked out from air pressure. The weather can shift it by over 100 m.</string>
+    <string name="s_altitude_note">Worked out from air pressure. The weather can shift it by over 100 m.</string>
     <string name="s_brief">%d sensors</string>
     <string name="s1">Acceleration</string>
     <string name="s2">Magnetic field</string>
@@ -528,7 +526,7 @@
     <string name="l_accuracy">Accuracy</string>
     <string name="l_accuracy_note">You are within this distance of the point shown, about two times out of three.</string>
     <string name="l_altitude">Altitude</string>
-    <string name="l_altitude_note">Above the satellites’ model of the Earth. Across Europe that reads about 50 m more than sea level.</string>
+    <string name="l_altitude_note">Above the satellites’ model of the Earth. Across Europe that reads about 50 m more than sea level.</string>
     <string name="l_speed">Speed</string>
     <string name="l_bearing">Direction of travel</string>
     <string name="l_source">Comes from</string>

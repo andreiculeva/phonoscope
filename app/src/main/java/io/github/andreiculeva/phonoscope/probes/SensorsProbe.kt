@@ -46,15 +46,21 @@ class SensorsProbe(c: Context) : Probe(c), SensorEventListener {
         val title = if (twin && x.isWakeUpSensor) s(R.string.s_wakeup, label) else label
         // Some sensors answer with an absurd number until they have a real one
         val v = values[x]?.takeIf { a -> a.isNotEmpty() && kotlin.math.abs(a[0]) < 1e7f }
-        if (v == null) { out.row(id, title, note) { s(if (x.reportingMode == Sensor.REPORTING_MODE_ONE_SHOT) R.string.s_event else R.string.s_waiting) }; return }
         val unit = UNITS[x.type].orEmpty()
+        if (v == null) {
+            // Until the first value arrives, a dash holds each place that will be filled
+            val axes = when (x.type) { 3 -> listOf(s(R.string.s_compass), s(R.string.s_pitch), s(R.string.s_roll)); 14, 16, 35 -> SIX; in THREE -> SIX.take(3); else -> null }
+            if (x.reportingMode == Sensor.REPORTING_MODE_ONE_SHOT) out.row(id, title, note) { s(R.string.s_event) }
+            else out.add(Item(id, title, NOTHING, note = note, axes = axes?.map { it to NOTHING }, unit = unit))
+            return
+        }
         fun u(f: Float) = if (unit.isEmpty()) trim(f) else "${trim(f)} $unit"
         fun side(names: String, n: Int, digits: Int = 2) = names.split(" ").take(n).mapIndexed { i, k -> k to Units.f(v[i], digits) }
         fun many(axes: List<Pair<String, String>>, size: Float = Float.NaN) = out.add(Item(id, title, axes.joinToString("  ") { "${it.first} ${it.second}" } + " $unit", size, if (size.isNaN()) null else ::u, note = note, axes = axes, unit = unit))
         when (x.type) {
             // The columns show which way, the graph behind them how strong
             1, 2, 4, 9, 10 -> many(side("X Y Z", 3), sqrt(v[0].pow(2) + v[1].pow(2) + v[2].pow(2)))
-            14, 16, 35 -> many(if (v.size >= 6) side("X Y Z", 3) + listOf("ΔX", "ΔY", "ΔZ").mapIndexed { i, k -> k to Units.f(v[i + 3], 2) } else side("X Y Z", 3))
+            14, 16, 35 -> many(if (v.size >= 6) side("X Y Z", 3) + SIX.drop(3).mapIndexed { i, k -> k to Units.f(v[i + 3], 2) } else side("X Y Z", 3))
             11, 15, 20 -> many(side("X Y Z", 3))
             3 -> many(listOf(s(R.string.s_compass), s(R.string.s_pitch), s(R.string.s_roll)).mapIndexed { i, k -> k to Units.f(v[i]) + "°" })
             Sensor.TYPE_PRESSURE -> {
@@ -80,6 +86,9 @@ class SensorsProbe(c: Context) : Probe(c), SensorEventListener {
         /** Raw feeds and formulas for programmers, kept apart from what people look for. */
         val TECHNICAL = setOf(11, 15, 20, 14, 16, 35, 28, 37, 38, 39, 40, 41)
         val GROUPED = MOTION + POSITION + AROUND + BODY + TECHNICAL
+        const val NOTHING = "–"
+        val SIX = listOf("X", "Y", "Z", "ΔX", "ΔY", "ΔZ")
+        val THREE = setOf(1, 2, 4, 9, 10, 11, 15, 20)
         val SINGLE = setOf(5, 12, 19, 21, 36, 42)
         val UNITS = mapOf(1 to "m/s²", 9 to "m/s²", 10 to "m/s²", 35 to "m/s²", 4 to "rad/s", 16 to "rad/s", 2 to "µT", 14 to "µT", 5 to "lx", 6 to "hPa", 8 to "cm", 12 to "%", 21 to "bpm", 36 to "°", 42 to "°")
         val NAMES = mapOf(1 to R.string.s1, 2 to R.string.s2, 3 to R.string.s3, 4 to R.string.s4, 5 to R.string.s5, 6 to R.string.s6, 7 to R.string.s13, 8 to R.string.s8, 9 to R.string.s9, 10 to R.string.s10,

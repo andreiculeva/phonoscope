@@ -74,13 +74,13 @@ class BatteryProbe(c: Context) : Probe(c) {
                 BatteryManager.BATTERY_STATUS_NOT_CHARGING -> R.string.b_not_charging
                 else -> R.string.unknown
             }) }
-            num("battery.temp", R.string.b_temp, temp, R.string.b_temp_note, tempLevel(temp)) { Units.temp(it) }
+            num("battery.temp", R.string.temperature, temp, R.string.b_temp_note, tempLevel(temp)) { Units.temp(it) }
             val real = power.basis == PowerMeter.Basis.CURRENT
-            num("battery.current", R.string.b_current, power.milliamps, if (real) R.string.b_current_note else R.string.b_estimate_note, est = !real) { "${Units.f(it)} mA" }
+            num("battery.current", R.string.b_current, power.milliamps, if (real) R.string.b_current_note else R.string.b_estimate_note, est = !real) { "${Units.n(it.toLong())} mA" }
             num("battery.voltage", R.string.b_voltage, volts.takeIf { it > 0 }, R.string.b_voltage_note) { "${Units.f(it, 2)} V" }
             // One line for the question everybody has. Always there, so that nothing below it moves.
             val left = if (charging) msToFull else if (plugged) null else msToEmpty?.takeIf { it > 0 } ?: pace(counter)
-            add(Item("battery.left", s(if (plugged) R.string.b_to_full else R.string.b_to_empty), left?.let { Units.span(it, true) } ?: "–", note = s(R.string.b_left_note), kind = Kind.ESTIMATE))
+            add(Item("battery.left", s(if (plugged) R.string.b_to_full else R.string.b_to_empty), left?.let { Units.span(it, true) } ?: "–", note = s(R.string.b_left_note), kind = if (left == null) Kind.PLAIN else Kind.ESTIMATE))
         }
         group(R.string.g_time) {
             row("battery.tofull", R.string.b_android_full, R.string.b_to_full_note, est = true) { msToFull?.takeIf { charging }?.let { Units.span(it) } }

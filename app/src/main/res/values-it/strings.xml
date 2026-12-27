@@ -87,13 +87,12 @@
     <string name="b_speed_note_level">Questo telefono non comunica la corrente. L’app calcola il valore da quanto dura ogni punto percentuale.</string>
     <string name="b_speed_note_prediction" formatted="false">Questo telefono non comunica la corrente. Per ora il valore viene dal tempo previsto da Android. Migliora quando la carica cambia del 2%.</string>
     <string name="b_speed_note_none" formatted="false">Questo telefono non comunica la corrente. La stima compare quando la carica cambia del 2%.</string>
-    <string name="b_temp">Temperatura batteria</string>
-    <string name="b_temp_note">Tra 20 e 35 °C sta bene. Oltre 40 °C la batteria invecchia più in fretta, e oltre 45 °C quasi tutti i telefoni smettono di caricare.</string>
+    <string name="b_temp_note">Tra 20 e 35 °C sta bene. Oltre 40 °C la batteria invecchia più in fretta, e oltre 45 °C quasi tutti i telefoni smettono di caricare.</string>
     <string name="b_current">Corrente</string>
     <string name="b_current_note">Sopra lo zero la batteria si carica, sotto lo zero si scarica.</string>
     <string name="b_estimate_note">Calcolata da come cambia la carica. Questo telefono non comunica la corrente.</string>
     <string name="b_voltage">Tensione</string>
-    <string name="b_voltage_note">Una batteria al litio sta intorno a 4,4 V da carica e 3,4 V da scarica, e cala quando il telefono lavora molto.</string>
+    <string name="b_voltage_note">Una batteria al litio sta intorno a 4,4 V da carica e 3,4 V da scarica, e cala quando il telefono lavora molto.</string>
     <string name="b_to_full">Carica tra</string>
     <string name="b_to_full_note">Previsione di Android.</string>
     <string name="b_to_empty">Autonomia</string>
@@ -152,7 +151,7 @@
     <string name="h_s6">Spegnimento</string>
     <string name="h_battery_now">Batteria</string>
     <string name="h_hottest">Punto più caldo</string>
-    <string name="h_hottest_note">Il sensore si chiama %s. I chip sono molto più caldi della scocca: 60–90 °C sotto sforzo sono normali.</string>
+    <string name="h_hottest_note">Il sensore si chiama %s. I chip sono molto più caldi della scocca: 60–90 °C sotto sforzo sono normali.</string>
     <string name="h_headroom">Margine termico usato</string>
     <string name="h_headroom_note" formatted="false">Quanto manca al rallentamento. Al 100% il telefono riduce la velocità. Android lo aggiorna ogni 10 secondi.</string>
     <string name="g_more_temps">Altre temperature</string>
@@ -313,7 +312,7 @@
     <string name="w_on">Attivo</string>
     <string name="w_name">Nome</string>
     <string name="w_signal">Segnale</string>
-    <string name="w_signal_note">Più vicino a zero è più forte. −50 dBm è ottimo, −67 è buono, sotto −80 è debole.</string>
+    <string name="w_signal_note">Più vicino a zero è più forte. −50 dBm è ottimo, −67 è buono, sotto −80 è debole.</string>
     <string name="w_link_down">Velocità di collegamento, download</string>
     <string name="w_link_up">Velocità di collegamento, upload</string>
     <string name="w_link_note">Quanto vanno veloci telefono e router tra loro. La linea internet può essere più lenta.</string>
@@ -333,7 +332,7 @@
     <string name="c_operator">Operatore</string>
     <string name="c_type">Rete</string>
     <string name="c_signal">Segnale</string>
-    <string name="c_signal_note">Più vicino a zero è più forte. In 4G e 5G, −80 dBm è ottimo e sotto −115 funziona a malapena.</string>
+    <string name="c_signal_note">Più vicino a zero è più forte. In 4G e 5G, −80 dBm è ottimo e sotto −115 funziona a malapena.</string>
     <string name="c_level">Tacche</string>
     <string name="c_level_of">%d di 4</string>
     <string name="c_data">Dati mobili</string>
@@ -371,12 +370,11 @@
     <string name="s_note">%1$s di %2$s. Consuma %3$s mA. Portata fino a %4$s, risoluzione %5$s, velocità %6$s.</string>
     <string name="s_on_change">solo quando cambia</string>
     <string name="s_event">Attende un evento</string>
-    <string name="s_waiting">Ancora nessun valore</string>
     <string name="s_wakeup">%s, anche a riposo</string>
     <string name="s_near">Qualcosa vicino</string>
     <string name="s_far">Niente vicino</string>
     <string name="s_altitude">Altitudine</string>
-    <string name="s_altitude_note">Calcolata dalla pressione dell’aria. Il tempo può spostarla di oltre 100 m.</string>
+    <string name="s_altitude_note">Calcolata dalla pressione dell’aria. Il tempo può spostarla di oltre 100 m.</string>
     <string name="s_brief">%d sensori</string>
     <string name="s1">Accelerazione</string>
     <string name="s2">Campo magnetico</string>
@@ -527,7 +525,7 @@
     <string name="l_accuracy">Precisione</string>
     <string name="l_accuracy_note">Sei entro questa distanza dal punto indicato, circa due volte su tre.</string>
     <string name="l_altitude">Altitudine</string>
-    <string name="l_altitude_note">Rispetto al modello della Terra dei satelliti. In Europa segna circa 50 m in più del livello del mare.</string>
+    <string name="l_altitude_note">Rispetto al modello della Terra dei satelliti. In Europa segna circa 50 m in più del livello del mare.</string>
     <string name="l_speed">Velocità</string>
     <string name="l_bearing">Direzione di marcia</string>
     <string name="l_source">Viene da</string>
