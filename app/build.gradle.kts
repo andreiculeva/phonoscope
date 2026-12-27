@@ -45,6 +45,8 @@ android {
     lint {
         abortOnError = true
         checkReleaseBuilds = false
+        textReport = true
+        textOutput = file("stdout")
         // The unlock permissions can only be granted from a computer, which is the point of them
         disable += listOf("ProtectedPermissions", "OldTargetApi", "GradleDependency", "AndroidGradlePluginVersion")
     }

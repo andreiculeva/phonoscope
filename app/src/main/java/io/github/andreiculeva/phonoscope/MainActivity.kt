@@ -1,6 +1,7 @@
 package io.github.andreiculeva.phonoscope
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -113,6 +114,7 @@ class MainActivity : Activity() {
         s.view.animate().translationX(host.width * 0.12f).alpha(0f).setDuration(140).withEndAction { host.removeView(s.view) }
     }
 
+    @SuppressLint("GestureBackNavigation")
     @Deprecated("Android 13 and later use the callback above")
     override fun onBackPressed() { if (stack.size > 1) pop() else @Suppress("DEPRECATION") super.onBackPressed() }
 
