@@ -42,8 +42,10 @@ class SensorsProbe(c: Context) : Probe(c), SensorEventListener {
         val label = known?.let { s(it) } ?: x.stringType?.substringAfterLast(".")?.replace('_', ' ')?.takeIf { it.isNotBlank() } ?: x.name
         val note = s(R.string.s_note, x.name, x.vendor, Units.f(x.power, 2), trim(x.maximumRange), trim(x.resolution),
             if (x.minDelay > 0) "${Units.f(1e6f / x.minDelay)} Hz" else s(R.string.s_on_change))
-        val twin = all.count { it.type == x.type } > 1
-        val title = if (twin && x.isWakeUpSensor) s(R.string.s_wakeup, label) else label
+        // Phones often carry the same kind twice: one that wakes them, or one from another maker
+        val alike = all.filter { it.type == x.type && it.isWakeUpSensor == x.isWakeUpSensor }
+        val named = if (alike.size > 1 && alike.indexOf(x) > 0) "$label ${alike.indexOf(x) + 1}" else label
+        val title = if (x.isWakeUpSensor && all.any { it.type == x.type && !it.isWakeUpSensor }) s(R.string.s_wakeup, named) else named
         // Some sensors answer with an absurd number until they have a real one
         val v = values[x]?.takeIf { a -> a.isNotEmpty() && kotlin.math.abs(a[0]) < 1e7f }
         val unit = UNITS[x.type].orEmpty()

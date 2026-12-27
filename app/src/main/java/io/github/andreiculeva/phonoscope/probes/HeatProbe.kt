@@ -39,7 +39,8 @@ class HeatProbe(c: Context) : Probe(c) {
 
         val unlocked = Ask.UNLOCK.granted(c)
         if (unlocked) thermal.refresh(now)
-        val report = if (unlocked) ThermalReport.parse(thermal.lines) else ThermalReport.EMPTY
+        val lines = thermal.lines // Filled from another thread, so it is looked at once
+        val report = if (unlocked) ThermalReport.parse(lines) else ThermalReport.EMPTY
         // The report names its sensors for people, the kernel does not, so it goes first
         val temps = report.temps + zoneTemps()
         hottest = if (temps.isEmpty()) null else (temps.filter { it.part != Part.OTHER } + Temp(s(R.string.h_battery), Part.BATTERY, battery)).maxByOrNull { it.celsius }
@@ -64,7 +65,7 @@ class HeatProbe(c: Context) : Probe(c) {
         group(R.string.g_cooling) {
             report.cooling.forEachIndexed { n, (name, step) -> num("cool.$n.$name", name, step.toFloat(), s(R.string.h_cooling_note), if (step > 0) Level.WARN else Level.NONE) { if (it <= 0) s(R.string.h_cooling_off) else s(R.string.h_cooling_step, Units.f(it)) } }
         }
-        if (temps.isEmpty() && unlocked && thermal.lines.isNotEmpty()) group(R.string.g_more_temps) { row("heat.none", R.string.h_none) { s(R.string.h_none_value) } }
+        if (temps.isEmpty() && unlocked && lines.isNotEmpty()) group(R.string.g_more_temps) { row("heat.none", R.string.h_none) { s(R.string.h_none_value) } }
     }
 
     fun statusName(s: Int) = s(when (s) {
