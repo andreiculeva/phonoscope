@@ -1,0 +1,127 @@
+"""Opens every page of the app on an emulator, takes pictures, and fails if anything crashes."""
+import glob, os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+APK, OUT = glob.glob(sys.argv[1])[0], sys.argv[2]
+PKG = "io.github.andreiculeva.phonoscope"
+SECTIONS = "BATTERY HEAT PROCESSOR MEMORY STORAGE NETWORK MOBILE SENSORS DISPLAY CAMERA SOUND BLUETOOTH LOCATION SYSTEM".split()
+os.makedirs(OUT, exist_ok=True)
+shots = 0
+problems = []
+
+def adb(*a, check=True, binary=False, timeout=120):
+    r = subprocess.run(["adb", *a], capture_output=True, timeout=timeout)
+    if check and r.returncode: raise RuntimeError(f"adb {' '.join(a)}: {r.stderr.decode()}{r.stdout.decode()}")
+    return r.stdout if binary else r.stdout.decode(errors="replace")
+
+def sh(cmd, **k): return adb("shell", cmd, **k)
+
+def shot(name):
+    global shots
+    shots += 1
+    open(f"{OUT}/{shots:02d}-{name}.png", "wb").write(adb("exec-out", "screencap", "-p", binary=True))
+    print("shot", name, flush=True)
+
+def nodes():
+    for _ in range(6):
+        sh("rm -f /sdcard/ui.xml", check=False); sh("uiautomator dump /sdcard/ui.xml", check=False)
+        x = sh("cat /sdcard/ui.xml", check=False)
+        if x.startswith("<?xml"):
+            all_ = list(ET.fromstring(x).iter("node"))
+            wait = next((n for n in all_ if n.get("text") == "Wait"), None)
+            if wait is not None: tap_node(wait); time.sleep(3); continue
+            return all_
+        time.sleep(1)
+    return []
+
+def texts(): return [t for n in nodes() for t in (n.get("text"), n.get("content-desc")) if t]
+
+def tap_node(n):
+    a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))
+    sh(f"input tap {(a + c) // 2} {(b + d) // 2}")
+
+def tap(text):
+    for _ in range(10):
+        n = next((n for n in nodes() if text in (n.get("text"), n.get("content-desc"))), None)
+        if n is not None: tap_node(n); time.sleep(1.5); return
+        time.sleep(1)
+    shot("missing"); raise RuntimeError(f"'{text}' is not on screen: {texts()}")
+
+def swipe(up=True): sh(f"input swipe 540 {1900 if up else 700} 540 {700 if up else 1900} 350"); time.sleep(1)
+
+def go(route, wait=4):
+    sh(f"am start -W -n {PKG}/.MainActivity --es route {route}"); time.sleep(wait)
+
+def fresh(route=None, wait=6):
+    sh(f"am force-stop {PKG}"); sh(f"am start -W -n {PKG}/.MainActivity" + (f" --es route {route}" if route else "")); time.sleep(wait)
+
+def expect(*words):
+    seen = "\n".join(texts())
+    for w in words:
+        if w not in seen: problems.append(f"'{w}' was expected on this page:\n{seen}"); shot("unexpected")
+
+def healthy(where):
+    log = adb("logcat", "-d", "-b", "crash", check=False)
+    if PKG in log: open(f"{OUT}/crash.txt", "w").write(log); raise RuntimeError(f"crashed at {where}:\n{log[-4000:]}")
+    if not sh(f"pidof {PKG}", check=False).strip(): raise RuntimeError(f"not running at {where}")
+
+def page(name, scrolls=0):
+    shot(name)
+    for k in range(scrolls): swipe(); shot(f"{name}-{k + 2}")
+    healthy(name)
+
+try:
+    adb("install", "-g" if False else "-r", APK)
+    adb("logcat", "-c", check=False)
+    sh("settings put system screen_off_timeout 1800000"); sh("cmd uimode night no", check=False)
+    sh("dumpsys battery unplug; dumpsys battery set level 78; dumpsys battery set temp 314", check=False)
+
+    sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(25)
+    page("home", 3)
+    expect("Everything")
+
+    for s in SECTIONS:
+        fresh(f"section:{s}", 7)
+        page(s.lower(), 2 if s in ("BATTERY", "PROCESSOR", "SENSORS", "SYSTEM", "CAMERA") else 1)
+
+    # A reading opens and explains itself
+    fresh("section:BATTERY", 12); tap(next(t for t in texts() if t.startswith("Voltage"))); page("battery-open")
+
+    # The unlock, the way a computer does it
+    fresh("unlock"); page("unlock", 1)
+    cmd = next(t for t in texts() if t.startswith("adb shell"))
+    sh(cmd.split('"')[1]); time.sleep(3); go("unlock", 2); page("unlocked"); expect("Unlocked")
+    fresh("section:HEAT", 10); page("heat-unlocked", 1)
+    fresh("section:BATTERY", 14); page("battery-unlocked", 2)
+
+    # Every permission, as if allowed
+    for p in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "READ_PHONE_STATE", "BLUETOOTH_CONNECT", "ACTIVITY_RECOGNITION", "POST_NOTIFICATIONS"): sh(f"pm grant {PKG} android.permission.{p}", check=False)
+    for s in ("NETWORK", "MOBILE", "LOCATION", "BLUETOOTH"): fresh(f"section:{s}", 7); page(f"{s.lower()}-allowed", 1)
+
+    fresh("search", 8); sh("input text temp"); time.sleep(4); page("search")
+    fresh("settings"); page("settings")
+    tap("Live readings in a notification"); time.sleep(6)
+    sh("cmd statusbar expand-notifications"); time.sleep(3); page("notification"); sh("cmd statusbar collapse"); time.sleep(1)
+    swipe(); page("settings-2")
+
+    # An ill phone, in the dark, plugged in
+    sh("cmd uimode night yes", check=False)
+    sh("dumpsys battery reset; dumpsys battery set ac 1; dumpsys battery set status 2; dumpsys battery set level 12; dumpsys battery set temp 463", check=False)
+    fresh(None, 20); page("dark-hot", 2); expect("The battery is hot")
+    fresh("section:HEAT", 8); page("dark-heat")
+
+    # Large text, and Italian
+    sh("dumpsys battery reset", check=False); sh("settings put system font_scale 1.3")
+    sh(f"cmd locale set-app-locales {PKG} --locales it-IT", check=False)
+    fresh(None, 15); page("large-italian", 1); fresh("section:BATTERY", 8); page("large-italian-battery", 1)
+    sh("settings put system font_scale 1.0")
+
+    # Turned on its side
+    sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); fresh(None, 8); page("landscape")
+except Exception as e:
+    problems.append(repr(e))
+    try: shot("failure"); open(f"{OUT}/logcat.txt", "w").write(adb("logcat", "-d", "-t", "3000", check=False))
+    except Exception as x: print("no last picture:", x)
+
+if problems:
+    print("\n\n".join(problems)); open(f"{OUT}/problems.txt", "w").write("\n\n".join(problems)); sys.exit(1)

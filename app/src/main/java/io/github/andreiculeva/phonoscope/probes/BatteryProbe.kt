@@ -1,0 +1,231 @@
+package io.github.andreiculeva.phonoscope.probes
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Bundle
+import android.os.PowerManager
+import android.os.SystemClock
+import io.github.andreiculeva.phonoscope.R
+import io.github.andreiculeva.phonoscope.core.*
+import java.text.DateFormat
+import java.util.Date
+import kotlin.math.abs
+
+class BatteryProbe(c: Context) : Probe(c) {
+    private val bm = c.getSystemService(BatteryManager::class.java)
+    private val pm = c.getSystemService(PowerManager::class.java)
+    private val prefs = c.getSharedPreferences("power", 0)
+    private val meter = PowerMeter(
+        if (prefs.contains("micro")) prefs.getBoolean("micro", true) else null,
+        prefs.getInt("dischargeSign", 0), prefs.getBoolean("signed", false))
+    private val stats = Dump("batterystats", arrayOf("--charged"), 600_000) { "Max learned battery capacity" in it }
+    private val rails = if (Build.VERSION.SDK_INT >= 35) safe { Rails(c) } else null
+
+    private var level = Float.NaN
+    private var temp = Float.NaN
+    private var charging = false
+    private var plugged = false
+    private var health = Level.NONE
+    private var power = PowerMeter.Output(Float.NaN, Float.NaN, PowerMeter.Basis.NONE)
+    private val recent = ArrayDeque<Float>()
+    private val designMah: Float by lazy { designCapacity() }
+
+    override fun reset() { stats.clear(); super.reset() }
+
+    override fun Out.fill() {
+        val now = SystemClock.elapsedRealtime()
+        val i: Intent = c.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return
+        val status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        val plug = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
+        level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) * 100f / i.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+        temp = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f
+        var volts = i.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) / 1000f
+        if (volts > 0 && volts < 0.1f) volts *= 1000 // Some phones answer in volts
+        plugged = plug != 0
+        charging = plugged && status == BatteryManager.BATTERY_STATUS_CHARGING
+        val healthCode = i.getIntExtra(BatteryManager.EXTRA_HEALTH, 0)
+
+        val counter = safe { bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER).toLong() }?.takeIf { it > 0 }
+            // A few phones answer in milliamp-hours
+            ?.let { if (it < 20_000) it * 1000 else it }
+        val msToFull = safe { bm.computeChargeTimeRemaining() }?.takeIf { it > 0 }
+        val msToEmpty = if (!plugged && Build.VERSION.SDK_INT >= 31) safe { pm.batteryDischargePrediction?.toMillis() } else null
+        val capacity = if (designMah > 0) designMah else counter?.let { if (level >= 20) it / 10f / level else 0f } ?: 0f
+
+        power = meter.feed(PowerMeter.Input(now, safe { bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) },
+            counter, level, volts, charging, plugged, capacity, msToFull, msToEmpty))
+        remember()
+        if (!power.milliamps.isNaN()) { recent.addLast(power.milliamps); if (recent.size > 30) recent.removeFirst() } else recent.clear()
+
+        group(R.string.g_now) {
+            power(this)
+            num("battery.level", R.string.b_level, level, level = if (level <= 15 && !plugged) Level.WARN else Level.NONE) { Units.percent(it) }
+            row("battery.status", R.string.b_status) { s(when (status) {
+                BatteryManager.BATTERY_STATUS_CHARGING -> R.string.b_charging
+                BatteryManager.BATTERY_STATUS_DISCHARGING -> R.string.b_discharging
+                BatteryManager.BATTERY_STATUS_FULL -> R.string.b_full
+                BatteryManager.BATTERY_STATUS_NOT_CHARGING -> R.string.b_not_charging
+                else -> R.string.unknown
+            }) }
+            num("battery.temp", R.string.b_temp, temp, R.string.b_temp_note, tempLevel(temp)) { Units.temp(it) }
+            if (power.basis == PowerMeter.Basis.CURRENT) {
+                num("battery.current", R.string.b_current, power.milliamps, R.string.b_current_note) { "${Units.f(it)} mA" }
+            } else if (!power.milliamps.isNaN()) {
+                num("battery.current", R.string.b_current_est, power.milliamps, R.string.b_estimate_note) { "≈ ${Units.f(it)} mA" }
+            }
+            num("battery.voltage", R.string.b_voltage, volts.takeIf { it > 0 }, R.string.b_voltage_note) { "${Units.f(it, 3)} V" }
+        }
+        group(R.string.g_time) {
+            row("battery.tofull", R.string.b_to_full, R.string.b_to_full_note) { msToFull?.takeIf { charging }?.let { Units.span(it) } }
+            row("battery.toempty", R.string.b_to_empty, R.string.b_to_empty_note) { msToEmpty?.takeIf { it > 0 }?.let { Units.span(it) } }
+            row("battery.pace", R.string.b_pace, R.string.b_pace_note) {
+                val avg = recent.average().toFloat()
+                if (plugged || counter == null || avg.isNaN() || avg > -20) null else Units.span((counter / 1000f / -avg * 3_600_000f).toLong())
+            }
+            flag("battery.saver", R.string.b_saver) { pm.isPowerSaveMode }
+        }
+        group(R.string.g_charger) {
+            row("battery.plug", R.string.b_plug) { s(when {
+                plug == 0 -> R.string.b_unplugged
+                plug and BatteryManager.BATTERY_PLUGGED_AC != 0 -> R.string.b_ac
+                plug and BatteryManager.BATTERY_PLUGGED_USB != 0 -> R.string.b_usb
+                plug and BatteryManager.BATTERY_PLUGGED_WIRELESS != 0 -> R.string.b_wireless
+                plug and 8 != 0 -> R.string.b_dock
+                else -> R.string.unknown
+            }) }
+            row("battery.offer", R.string.b_offer, R.string.b_offer_note) {
+                val v = i.getIntExtra("max_charging_voltage", 0) / 1e6f; val a = i.getIntExtra("max_charging_current", 0) / 1e6f
+                if (!plugged || v < 1 || a <= 0.01f) null else "${Units.f(v, 1)} V × ${Units.f(a, 2)} A = ${Units.watts(v * a)}"
+            }
+            row("battery.policy", R.string.b_policy) { when (safe { bm.getIntProperty(9) }) {
+                1 -> s(R.string.b_policy_normal); 2 -> s(R.string.b_policy_always); 3 -> s(R.string.b_policy_adaptive); 4 -> s(R.string.b_policy_long); else -> null
+            } }
+        }
+        val soh = safe { bm.getIntProperty(10) }?.takeIf { it in 1..100 }
+        val fullMah = fullCharge(counter)
+        group(R.string.g_health) {
+            health = when (healthCode) {
+                BatteryManager.BATTERY_HEALTH_GOOD -> Level.GOOD
+                BatteryManager.BATTERY_HEALTH_COLD -> Level.WARN
+                BatteryManager.BATTERY_HEALTH_UNKNOWN, 0 -> Level.NONE
+                else -> Level.BAD
+            }
+            add(Item("battery.health", s(R.string.b_health), s(when (healthCode) {
+                BatteryManager.BATTERY_HEALTH_GOOD -> R.string.b_h_good
+                BatteryManager.BATTERY_HEALTH_OVERHEAT -> R.string.b_h_hot
+                BatteryManager.BATTERY_HEALTH_DEAD -> R.string.b_h_dead
+                BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> R.string.b_h_volts
+                BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> R.string.b_h_fail
+                BatteryManager.BATTERY_HEALTH_COLD -> R.string.b_h_cold
+                else -> R.string.unknown
+            }), level = health, note = s(R.string.b_health_note)))
+            if (soh != null) num("battery.soh", R.string.b_soh, soh.toFloat(), R.string.b_soh_note, wear(soh.toFloat())) { Units.percent(it) }
+            val full = learned() ?: fullMah
+            if (soh == null && full != null && designMah > 0) {
+                val pct = full / designMah * 100
+                if (pct in 35f..125f) num("battery.wear", R.string.b_wear, pct.coerceAtMost(100f), R.string.b_wear_note, wear(pct)) { "≈ ${Units.percent(it)}" }
+            }
+            row("battery.cycles", R.string.b_cycles, R.string.b_cycles_note) {
+                val n = i.getIntExtra("android.os.extra.CYCLE_COUNT", -1).takeIf { it > 0 }
+                    ?: read("/sys/class/power_supply/battery/cycle_count")?.toIntOrNull()?.takeIf { it > 0 }
+                n?.let { Units.n(it.toLong()) }
+            }
+            row("battery.made", R.string.b_made) { date(7) }
+            row("battery.firstuse", R.string.b_first_use) { date(8) }
+            row("battery.tech", R.string.b_tech) { i.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY)?.takeIf { it != "Unknown" } }
+        }
+        group(R.string.g_capacity) {
+            num("battery.charge", R.string.b_charge, counter?.div(1000f), R.string.b_charge_note) { "${Units.f(it)} mAh" }
+            row("battery.design", R.string.b_design, R.string.b_design_note) { designMah.takeIf { it > 0 }?.let { "${Units.f(it)} mAh" } }
+            row("battery.learned", R.string.b_learned, R.string.b_learned_note) { learned()?.let { "${Units.f(it)} mAh" } }
+            row("battery.fullnow", R.string.b_fullnow, R.string.b_fullnow_note) { fullMah?.let { "≈ ${Units.f(it)} mAh" } }
+            row("battery.energy", R.string.b_energy) {
+                val nwh = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER)
+                if (nwh > 0) "${Units.f(nwh / 1e9f, 2)} Wh" else counter?.let { "≈ ${Units.f(it / 1e6f * volts, 2)} Wh" }
+            }
+            if (Ask.UNLOCK.granted(c)) stats.refresh(now) else ask(Ask.UNLOCK)
+        }
+        rails?.let { r ->
+            r.poll()
+            group(R.string.g_rails) { for ((name, w) in r.watts()) num("rail.$name", name, w, s(R.string.b_rail_note)) { if (it < 1) "${Units.f(it * 1000)} mW" else Units.watts(it) } }
+        }
+        group(R.string.g_maker) {
+            val b: Bundle = i.extras ?: return@group
+            for (k in b.keySet().sorted()) if (k !in KNOWN) @Suppress("DEPRECATION") row("raw.$k", k) { b.get(k)?.toString()?.takeIf { it.length < 60 } }
+        }
+    }
+
+    /** The line everybody opens the app for: how fast the battery fills or empties, and how sure that is. */
+    private fun power(out: Out) {
+        val w = power.watts
+        val label = when {
+            plugged && !w.isNaN() && abs(w) < 0.05f -> R.string.b_speed_idle
+            if (w.isNaN()) charging else w > 0 -> if (power.source == PowerSource.ESTIMATED) R.string.b_speed_in_est else R.string.b_speed_in
+            else -> if (power.source == PowerSource.ESTIMATED) R.string.b_speed_out_est else R.string.b_speed_out
+        }
+        val note = when (power.basis) {
+            PowerMeter.Basis.CURRENT -> R.string.b_speed_note
+            PowerMeter.Basis.COUNTER -> R.string.b_speed_note_counter
+            PowerMeter.Basis.LEVEL -> R.string.b_speed_note_level
+            PowerMeter.Basis.PREDICTION -> R.string.b_speed_note_prediction
+            PowerMeter.Basis.NONE -> R.string.b_speed_note_none
+        }
+        val value = if (w.isNaN()) s(R.string.b_speed_wait) else (if (power.source == PowerSource.ESTIMATED) "≈ " else "") + Units.watts(w)
+        out.add(Item("battery.power", s(label), value, w, { (if (it > 0.004f) "+" else if (it < -0.004f) "−" else "") + Units.watts(it) }, note = s(note)))
+    }
+
+    private fun remember() {
+        val m = meter.micro
+        if (m == null || (prefs.contains("micro") && prefs.getBoolean("micro", true) == m &&
+                prefs.getInt("dischargeSign", 0) == meter.dischargeSign && prefs.getBoolean("signed", false) == meter.signed)) return
+        prefs.edit().putBoolean("micro", m).putInt("dischargeSign", meter.dischargeSign).putBoolean("signed", meter.signed).apply()
+    }
+
+    private fun wear(p: Float) = if (p < 70) Level.BAD else if (p < 80) Level.WARN else Level.GOOD
+
+    /** What a full charge would hold today, going by the charge in it now. Too coarse near empty. */
+    private fun fullCharge(counter: Long?): Float? = if (counter == null || level < 25) null else counter / 10f / level
+
+    private fun learned(): Float? = stats.lines.firstNotNullOfOrNull { l ->
+        if ("Last learned battery capacity" in l) Regex("([\\d.]+) mAh").find(l)?.groupValues?.get(1)?.toFloatOrNull()?.takeIf { it > 100 } else null
+    }
+
+    private fun date(property: Int): String? {
+        val secs = safe { bm.getLongProperty(property) } ?: return null
+        return if (secs < 1_262_304_000L || secs > 4_102_444_800L) null else DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(secs * 1000))
+    }
+
+    /** The capacity on the maker's data sheet. No public call returns it. */
+    @SuppressLint("PrivateApi")
+    private fun designCapacity(): Float {
+        val profile = safe {
+            val k = Class.forName("com.android.internal.os.PowerProfile")
+            (k.getMethod("getBatteryCapacity").invoke(k.getConstructor(Context::class.java).newInstance(c)) as Double).toFloat()
+        }
+        // 1000 is the placeholder of phones whose maker never filled it in
+        if (profile != null && profile > 500 && profile != 1000f) return profile
+        return read("/sys/class/power_supply/battery/charge_full_design")?.toFloatOrNull()?.let { if (it > 100_000) it / 1000 else it }?.takeIf { it > 500 } ?: 0f
+    }
+
+    override fun brief(): String {
+        val p = if (power.watts.isNaN()) "" else ", " + (if (power.source == PowerSource.ESTIMATED) "≈ " else "") + (if (power.watts > 0) "+" else "−") + Units.watts(power.watts)
+        return Units.percent(level) + p
+    }
+
+    override fun vitals(v: Vitals) {
+        v.level = level; v.charging = charging; v.plugged = plugged; v.batteryTemp = temp
+        v.batteryHealth = health; v.watts = power.watts; v.power = power.source
+    }
+
+    companion object {
+        fun tempLevel(t: Float) = when { t.isNaN() -> Level.NONE; t >= 45 -> Level.BAD; t >= 40 || t <= 3 -> Level.WARN; else -> Level.GOOD }
+
+        private val KNOWN = setOf("status", "health", "present", "level", "scale", "icon-small", "plugged", "voltage", "temperature", "technology",
+            "max_charging_current", "max_charging_voltage", "charge_counter", "android.os.extra.CYCLE_COUNT", "battery_low", "seq",
+            "android.os.extra.CHARGING_STATUS", "android.os.extra.CAPACITY_LEVEL", "invalid_charger")
+    }
+}
