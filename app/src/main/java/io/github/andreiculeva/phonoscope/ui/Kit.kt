@@ -21,6 +21,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import io.github.andreiculeva.phonoscope.core.Level
+import io.github.andreiculeva.phonoscope.core.text
 
 class Palette(
     /** Behind everything, and the surface that readings sit on. */
@@ -137,13 +138,13 @@ fun Context.icon(res: Int, color: Int = Kit.c.ink) = ImageView(this).apply {
 }
 
 fun Context.iconButton(res: Int, description: Int, onClick: () -> Unit) = icon(res).apply {
-    contentDescription = context.getString(description)
+    contentDescription = context.text(description)
     background = rippled(null, dpf(24f))
     minimumWidth = dp(48); minimumHeight = dp(48)
     setOnClickListener { onClick() }
 }
 
-fun Context.button(text: Int, filled: Boolean = false, onClick: () -> Unit) = label(getString(text), 16f, Kit.semi, if (filled) Kit.c.onAccent else Kit.c.accent).apply {
+fun Context.button(text: Int, filled: Boolean = false, onClick: () -> Unit) = label(this@button.text(text), 16f, Kit.semi, if (filled) Kit.c.onAccent else Kit.c.accent).apply {
     gravity = Gravity.CENTER
     background = rippled(if (filled) rounded(Kit.c.accent, dpf(8f)) else rounded(0, dpf(8f), dp(1), Kit.c.accent), dpf(8f))
     setPadding(dp(18), dp(6), dp(18), dp(6))
@@ -177,12 +178,12 @@ const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 fun lp(w: Int, h: Int, weight: Float = 0f, l: Int = 0, t: Int = 0, r: Int = 0, b: Int = 0) =
     LinearLayout.LayoutParams(w, h, weight).apply { setMargins(l, t, r, b) }
 
-/** A column that stays readable on tablets. */
+/** A page's content, no wider than reads well. */
 @SuppressLint("ViewConstructor")
-class Page(c: Context) : LinearLayout(c) {
+class Page(c: Context, private val widestDp: Int = 640) : LinearLayout(c) {
     init { orientation = VERTICAL }
     override fun onMeasure(w: Int, h: Int) {
-        val max = dp(640)
+        val max = dp(widestDp)
         super.onMeasure(if (MeasureSpec.getSize(w) > max) MeasureSpec.makeMeasureSpec(max, MeasureSpec.EXACTLY) else w, h)
     }
 }

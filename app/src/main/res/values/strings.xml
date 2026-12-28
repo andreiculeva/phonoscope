@@ -26,7 +26,7 @@
     <string name="search_hint">Find any reading</string>
     <string name="search_all">Search all %d readings by name or value.</string>
     <string name="search_none">Nothing by that name. Try a shorter word.</string>
-    <string name="no_app">No app on this phone can open that.</string>
+    <string name="no_app">No app on this {d} can open that.</string>
     <string name="need_notifications">Allow notifications to see live readings there.</string>
     <string name="need_settings">Android no longer asks for this. Turn it on under Permissions.</string>
     <string name="sec_battery">Battery</string>
@@ -42,10 +42,10 @@
     <string name="sec_sound">Sound and video</string>
     <string name="sec_bluetooth">Bluetooth</string>
     <string name="sec_location">Location</string>
-    <string name="sec_system">Phone and Android</string>
+    <string name="sec_system">{D} and Android</string>
     <string name="ask_location">Location</string>
     <string name="ask_location_why">Shows satellites, your position, the Wi‑Fi name and the mobile cell. Android ties all four to this permission.</string>
-    <string name="ask_phone">Phone state</string>
+    <string name="ask_phone">Mobile network</string>
     <string name="ask_phone_why">Shows whether you are on 5G, 4G or 3G. The app cannot make calls or read them.</string>
     <string name="ask_bluetooth">Nearby devices</string>
     <string name="ask_bluetooth_why">Shows paired Bluetooth devices and their battery level.</string>
@@ -54,13 +54,13 @@
     <string name="ask_unlock">Hidden temperatures</string>
     <string name="ask_unlock_why">Android hides the processor, graphics, modem and other temperatures from apps. A computer can unlock them, and once is enough.</string>
     <string name="f_reading">Taking the first readings</string>
-    <string name="f_good">Your phone is doing well.</string>
-    <string name="f_good_charging">Your phone is doing well, and charging.</string>
+    <string name="f_good">Your {d} is doing well.</string>
+    <string name="f_good_charging">Your {d} is doing well, and charging.</string>
     <string name="f_hot">The battery is hot, %s. Let it cool down.</string>
     <string name="f_warm">The battery is warm, %s.</string>
     <string name="f_cold">The battery is very cold, %s. It holds less until it warms up.</string>
-    <string name="f_throttle">The phone is slowing itself down to cool off.</string>
-    <string name="f_throttle_light">The phone is getting warm and holding back a little.</string>
+    <string name="f_throttle">The {d} is slowing itself down to cool off.</string>
+    <string name="f_throttle_light">The {d} is getting warm and holding back a little.</string>
     <string name="f_health">The battery reports a fault.</string>
     <string name="f_level">The battery is low, %s.</string>
     <string name="f_memory">Memory is nearly full, so apps in the background get closed.</string>
@@ -83,23 +83,23 @@
     <string name="b_speed_out">Discharging speed</string>
     <string name="b_speed_idle">Holding its charge</string>
     <string name="b_speed_wait">Working it out</string>
-    <string name="b_speed_note">Measured by the phone at the battery: current times voltage. Phones with a split battery may show half.</string>
-    <string name="b_speed_note_counter">This phone does not report its current. The app works this out from how fast the charge counter moves.</string>
-    <string name="b_speed_note_level">This phone does not report its current. The app works this out from how long each percent takes.</string>
-    <string name="b_speed_note_prediction" formatted="false">This phone does not report its current. For now this comes from the time Android thinks is left. It gets better once the charge has moved by 2%.</string>
-    <string name="b_speed_note_none" formatted="false">This phone does not report its current. An estimate appears once the charge has moved by 2%.</string>
-    <string name="b_temp_note">20 to 35 °C is comfortable. Above 40 °C the battery ages faster, and above 45 °C most phones stop charging.</string>
+    <string name="b_speed_note">Measured by the {d} at the battery: current times voltage. {Ds} with a split battery may show half.</string>
+    <string name="b_speed_note_counter">This {d} does not report its current. The app works this out from how fast the charge counter moves.</string>
+    <string name="b_speed_note_level">This {d} does not report its current. The app works this out from how long each percent takes.</string>
+    <string name="b_speed_note_prediction" formatted="false">This {d} does not report its current. For now this comes from the time Android thinks is left. It gets better once the charge has moved by 2%.</string>
+    <string name="b_speed_note_none" formatted="false">This {d} does not report its current. An estimate appears once the charge has moved by 2%.</string>
+    <string name="b_temp_note">20 to 35 °C is comfortable. Above 40 °C the battery ages faster, and above 45 °C most {ds} stop charging.</string>
     <string name="b_current">Current</string>
     <string name="b_current_note">Above zero the battery fills, below zero it empties.</string>
-    <string name="b_estimate_note">Worked out from how the charge changes. This phone does not report its current.</string>
+    <string name="b_estimate_note">Worked out from how the charge changes. This {d} does not report its current.</string>
     <string name="b_voltage">Voltage</string>
-    <string name="b_voltage_note">A lithium battery sits near 4.4 V when full and 3.4 V when empty, and dips while the phone works hard.</string>
+    <string name="b_voltage_note">A lithium battery sits near 4.4 V when full and 3.4 V when empty, and dips while the {d} works hard.</string>
     <string name="b_to_full">Full in</string>
     <string name="b_to_full_note">Android’s own prediction.</string>
     <string name="b_to_empty">Time left</string>
-    <string name="b_to_empty_note">Android’s own prediction, from how you usually use the phone.</string>
+    <string name="b_to_empty_note">Android’s own prediction, from how you usually use the {d}.</string>
     <string name="b_pace">Until empty at this pace</string>
-    <string name="b_pace_note">If the phone kept using what it used over the last 30 readings, with the screen on.</string>
+    <string name="b_pace_note">If the {d} kept using what it used over the last 30 readings, with the screen on.</string>
     <string name="b_saver">Battery saver on</string>
     <string name="b_plug">Power source</string>
     <string name="b_unplugged">Battery</string>
@@ -115,7 +115,7 @@
     <string name="b_policy_adaptive">Adaptive</string>
     <string name="b_policy_long">Protecting the battery</string>
     <string name="b_health">Condition</string>
-    <string name="b_health_note">The phone’s own verdict. It only changes for a fault, not for normal ageing.</string>
+    <string name="b_health_note">The {d}’s own verdict. It only changes for a fault, not for normal ageing.</string>
     <string name="b_h_good">Good</string>
     <string name="b_h_hot">Overheating</string>
     <string name="b_h_dead">Worn out</string>
@@ -125,7 +125,7 @@
     <string name="b_soh">Capacity left</string>
     <string name="b_soh_note" formatted="false">Reported by the battery itself, compared with when it was new. Below 80% it is worn.</string>
     <string name="b_wear">Capacity left</string>
-    <string name="b_wear_note" formatted="false">What a full charge holds today against the maker’s figure. Most accurate when the phone is nearly full. Below 80% the battery is worn.</string>
+    <string name="b_wear_note" formatted="false">What a full charge holds today against the maker’s figure. Most accurate when the {d} is nearly full. Below 80% the battery is worn.</string>
     <string name="b_cycles">Charge cycles</string>
     <string name="b_cycles_note" formatted="false">One cycle is 100% used, in one go or in parts. Most batteries are made for 500 to 1,000, newer ones for more.</string>
     <string name="b_made">Made on</string>
@@ -134,15 +134,15 @@
     <string name="b_charge">In it now</string>
     <string name="b_charge_note">The charge counted by the battery’s own meter.</string>
     <string name="b_design">When new</string>
-    <string name="b_design_note">The figure the maker wrote into the phone.</string>
+    <string name="b_design_note">The figure the maker wrote into the {d}.</string>
     <string name="b_learned">Learned by Android</string>
     <string name="b_learned_note">Measured by Android over the last long charge.</string>
     <string name="b_fullnow">Full charge today</string>
     <string name="b_fullnow_note">Worked out from what is in the battery now and its percentage.</string>
     <string name="b_energy">Energy in it now</string>
-    <string name="b_rail_note">Measured by a meter in the phone’s power supply. The name is the maker’s own.</string>
+    <string name="b_rail_note">Measured by a meter in the {d}’s power supply. The name is the maker’s own.</string>
     <string name="h_status">Slowing down because of heat</string>
-    <string name="h_status_note">Android’s verdict. From “Severe” on, the phone cuts its speed noticeably.</string>
+    <string name="h_status_note">Android’s verdict. From “Severe” on, the {d} cuts its speed noticeably.</string>
     <string name="h_s0">No</string>
     <string name="h_s1">Light</string>
     <string name="h_s2">Moderate</string>
@@ -154,15 +154,15 @@
     <string name="h_hottest">Hottest part</string>
     <string name="h_hottest_note">The sensor named %s. Chips run far hotter than the case: 60 to 90 °C under load is normal.</string>
     <string name="h_headroom">Heat used up</string>
-    <string name="h_headroom_note" formatted="false">How close the phone is to slowing down. At 100% it cuts its speed. Android updates this every 10 seconds.</string>
+    <string name="h_headroom_note" formatted="false">How close the {d} is to slowing down. At 100% it cuts its speed. Android updates this every 10 seconds.</string>
     <string name="g_more_temps">More temperatures</string>
     <string name="g_cooling">Cooling measures</string>
-    <string name="h_cooling_note">What the phone does to cool off. The higher the step, the harder it holds this part back.</string>
+    <string name="h_cooling_note">What the {d} does to cool off. The higher the step, the harder it holds this part back.</string>
     <string name="h_cooling_off">Not needed</string>
     <string name="h_cooling_step">Step %s</string>
-    <string name="h_limit_note">The phone starts slowing down when this one reaches %s.</string>
+    <string name="h_limit_note">The {d} starts slowing down when this one reaches %s.</string>
     <string name="h_none">Other sensors</string>
-    <string name="h_none_value">This phone reports none</string>
+    <string name="h_none_value">This {d} reports none</string>
     <string name="h_skin">Case</string>
     <string name="h_cpu">Processor</string>
     <string name="h_gpu">Graphics</string>
@@ -253,7 +253,7 @@
     <string name="d_brief">%s free</string>
     <string name="g_more_battery">More about the battery</string>
     <string name="ask_battery">Hidden battery details</string>
-    <string name="ask_battery_why">Android keeps the capacity it measured, the day the battery was made and its first use to itself. A computer can unlock them where the phone has them.</string>
+    <string name="ask_battery_why">Android keeps the capacity it measured, the day the battery was made and its first use to itself. A computer can unlock them where the {d} has them.</string>
     <string name="see_temperatures">See the temperatures</string>
     <string name="tag_estimate">Estimate</string>
     <string name="tag_measured">Measured</string>
@@ -287,7 +287,7 @@
     <string name="short_left">Time left</string>
     <string name="in_unit">%1$s, in %2$s</string>
     <string name="g_address">Addresses</string>
-    <string name="g_traffic">Since the phone was turned on</string>
+    <string name="g_traffic">Since the {d} was turned on</string>
     <string name="g_wifi_can">What the Wi‑Fi chip can do</string>
     <string name="n_none">Offline</string>
     <string name="n_mobile">Mobile data</string>
@@ -316,7 +316,7 @@
     <string name="w_signal_note">Closer to zero is stronger. −50 dBm is excellent, −67 is good, below −80 is weak.</string>
     <string name="w_link_down">Link speed, down</string>
     <string name="w_link_up">Link speed, up</string>
-    <string name="w_link_note">How fast phone and router talk. The internet line behind it can be slower.</string>
+    <string name="w_link_note">How fast {d} and router talk. The internet line behind it can be slower.</string>
     <string name="w_standard">Generation</string>
     <string name="w_max">Fastest possible with this router</string>
     <string name="w_channel">Channel</string>
@@ -367,7 +367,7 @@
     <string name="g_position">Position</string>
     <string name="g_around">Surroundings</string>
     <string name="g_health_sensors">Body</string>
-    <string name="g_other_sensors">Special to this phone</string>
+    <string name="g_other_sensors">Special to this {d}</string>
     <string name="s_note">%1$s by %2$s. Draws %3$s mA. Range up to %4$s, resolution %5$s, speed %6$s.</string>
     <string name="s_on_change">only on change</string>
     <string name="s_event">Waits for an event</string>
@@ -394,7 +394,7 @@
     <string name="s16">Rotation speed, raw</string>
     <string name="s17">Start of a walk or ride</string>
     <string name="s18">Step</string>
-    <string name="s19">Steps since the phone was turned on</string>
+    <string name="s19">Steps since the {d} was turned on</string>
     <string name="s20">Orientation by compass</string>
     <string name="s21">Heart rate</string>
     <string name="s28">Position and rotation</string>
@@ -506,7 +506,7 @@
     <string name="t_none">Bluetooth</string>
     <string name="t_state">Bluetooth</string>
     <string name="t_connected">Connected devices</string>
-    <string name="t_name">This phone’s name</string>
+    <string name="t_name">This {d}’s name</string>
     <string name="t_not_connected">Not connected</string>
     <string name="t_is_connected">Connected</string>
     <string name="t_connected_battery">Connected, battery %s</string>
@@ -544,14 +544,14 @@
     <string name="l_year">Generation</string>
     <string name="l_providers">Sources</string>
     <string name="g_running">Running time</string>
-    <string name="g_phone">Phone</string>
+    <string name="g_phone">{D}</string>
     <string name="g_security">Security</string>
     <string name="g_has">Extras</string>
     <string name="g_software">Under the bonnet</string>
     <string name="o_uptime">Turned on for</string>
     <string name="o_booted">Started</string>
     <string name="o_sleep">Of that, in deep sleep</string>
-    <string name="o_sleep_note">Time in which the phone rested with the screen off and used next to nothing. More is better.</string>
+    <string name="o_sleep_note">Time in which the {d} rested with the screen off and used next to nothing. More is better.</string>
     <string name="o_boots">Times started</string>
     <string name="o_boots_note">Since the last factory reset.</string>
     <string name="o_name">Name</string>
@@ -575,7 +575,7 @@
     <string name="o_root_found">Found</string>
     <string name="o_root_none">None found</string>
     <string name="o_verified">Verified start</string>
-    <string name="o_verified_note">Whether the phone checks at every start that Android was not tampered with.</string>
+    <string name="o_verified_note">Whether the {d} checks at every start that Android was not tampered with.</string>
     <string name="o_vb_green">Passed</string>
     <string name="o_vb_yellow">Passed, with another key</string>
     <string name="o_vb_orange">Off, bootloader unlocked</string>
@@ -606,7 +606,7 @@
     <string name="o_language">Language</string>
     <string name="o_zone">Time zone</string>
     <string name="o_autotime">Time set by the network</string>
-    <string name="set_refresh">Read the phone every</string>
+    <string name="set_refresh">Read the {d} every</string>
     <string name="set_unit">Temperature in</string>
     <string name="set_look">Look</string>
     <string name="look_auto">Auto</string>
@@ -618,27 +618,26 @@
     <string name="set_awake_why">While Phonoscope is open.</string>
     <string name="set_more">See more</string>
     <string name="set_report">Report</string>
-    <string name="set_report_why">All readings as text. Your phone’s name, position, addresses and Bluetooth devices are left out.</string>
+    <string name="set_report_why">All readings as text. Your {d}’s name, position, addresses and Bluetooth devices are left out.</string>
     <string name="report_wait">Reading everything once</string>
     <string name="report_note">Name, position, addresses and paired devices were left out.</string>
     <string name="set_about">About</string>
-    <string name="about">Phonoscope %s. It has no internet permission, so nothing it reads can leave the phone unless you share it.</string>
+    <string name="about">Phonoscope %s. It has no internet permission, so nothing it reads can leave the {d} unless you share it.</string>
     <string name="source">Source code</string>
     <string name="credits">Type: Public Sans, SIL Open Font License. Icons: Lucide, ISC License.</string>
-    <string name="unlock_on">Unlocked. This phone now shows all it has.</string>
+    <string name="unlock_on">Unlocked. This {d} now shows all it has.</string>
     <string name="unlock_off">Not unlocked yet</string>
     <string name="unlock_intro">Android lets apps read the battery’s temperature and keeps the rest to itself. With one command from a computer, you can let Phonoscope read Android’s own heat and battery reports. You do this once. It lasts until you uninstall the app.</string>
-    <string name="unlock_safe">It changes nothing else on the phone, and needs no root. The permission also covers reports about other apps, which Phonoscope does not ask for. With no internet access, it could not send them anywhere either.</string>
+    <string name="unlock_safe">It changes nothing else on the {d}, and needs no root. The permission also covers reports about other apps, which Phonoscope does not ask for. With no internet access, it could not send them anywhere either.</string>
     <string name="unlock_1">1. Turn on USB debugging</string>
-    <string name="unlock_1_how">In Android’s settings, open About phone and press Build number seven times. USB debugging is then under Developer options. On Xiaomi, also turn on “USB debugging (Security settings)”.</string>
-    <string name="unlock_2">2. Connect the phone to a computer</string>
-    <string name="unlock_2_how">The computer needs Google’s free Platform Tools, which contain adb. Plug in the phone and accept the question that appears on it.</string>
-    <string name="unlock_3">3. Run this command</string>
-    <string name="unlock_3_how">In a terminal, in the Platform Tools folder:</string>
-    <string name="copy_command">Copy command</string>
+    <string name="unlock_1_how">In Android’s settings, open About {d} and press Build number seven times. USB debugging is then under Developer options. On Xiaomi, also turn on “USB debugging (Security settings)”.</string>
+    <string name="unlock_2">2. Connect the {d} to a computer</string>
+    <string name="unlock_2_how">Use the USB cable. Windows, Linux and macOS all work, and nothing has to be installed first.</string>
+    <string name="unlock_3">3. Paste one line on the computer</string>
+    <string name="unlock_3_how">It gets Google’s adb tool if it is missing, waits for the {d}, grants the permissions and checks them. Accept the question that appears on this screen.</string>
     <string name="send_command">Send to computer</string>
-    <string name="unlock_trouble">If the computer answers “adb is not recognized” in PowerShell, start the command with .\\adb instead of adb. Afterwards you can turn USB debugging off again.</string>
-    <string name="unlock_root">This phone has root</string>
+    <string name="unlock_trouble">If USB debugging is greyed out on a Samsung, first turn off Auto Blocker under Security and privacy. Afterwards you can turn USB debugging off again.</string>
+    <string name="unlock_root">This {d} has root</string>
     <string name="unlock_root_why">Then no computer is needed. Your root manager will ask you to confirm.</string>
     <string name="unlock_with_root">Unlock with root</string>
     <string name="unlock_root_failed">Root was refused, so nothing changed.</string>
@@ -647,6 +646,17 @@
     <string name="live_battery">Battery %s</string>
     <string name="live_cpu">processor %s</string>
     <string name="live_hottest">hottest part %1$s (%2$s)</string>
+    <string name="device_phone">phone</string>
+    <string name="device_phones">phones</string>
+    <string name="device_tablet">tablet</string>
+    <string name="device_tablets">tablets</string>
+    <string name="device_other">device</string>
+    <string name="device_others">devices</string>
+    <string name="overview">Overview</string>
+    <string name="power_2min">Power over the last 2 minutes</string>
+    <string name="for_windows">Windows, in PowerShell</string>
+    <string name="for_unix">Linux and macOS, in a terminal</string>
+    <string name="copy">Copy</string>
     <plurals name="p_brief">
         <item quantity="one">%d core</item>
         <item quantity="other">%d cores</item>

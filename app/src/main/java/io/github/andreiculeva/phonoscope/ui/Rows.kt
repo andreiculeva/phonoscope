@@ -40,7 +40,7 @@ class TagView(c: Context) : TextView(c) {
         kind = k
         visibility = if (k == Kind.PLAIN) View.INVISIBLE else View.VISIBLE
         val color = if (k == Kind.ESTIMATE) Kit.c.estimate else Kit.c.accent
-        text = context.getString(if (k == Kind.ESTIMATE) R.string.tag_estimate else R.string.tag_measured)
+        text = context.text(if (k == Kind.ESTIMATE) R.string.tag_estimate else R.string.tag_measured)
         setTextColor(if (k == Kind.ESTIMATE) Kit.c.card else color)
         // The estimate is the one to notice, so it is the one that is filled in
         background = if (k == Kind.ESTIMATE) rounded(color, dpf(10f)) else rounded(0, dpf(10f), dp(1), color)
@@ -79,7 +79,7 @@ class RowView(c: Context, item: Item) : LinearLayout(c) {
     private val value: TextView = if (still) c.label("", 16f, Kit.semi) else Fit(c, 16f, Kit.semi)
     private val form = when {
         item.axes != null -> Form.AXES
-        still || value.paint.measureText(item.shown) > minOf(resources.displayMetrics.widthPixels, dp(640)) * 0.44f -> Form.LONG
+        still || value.paint.measureText(item.shown) > dp((c as MainActivity).frame.cardDp) * 0.48f -> Form.LONG
         else -> Form.LINE
     }
     private val top = LinearLayout(c)
@@ -127,7 +127,7 @@ class RowView(c: Context, item: Item) : LinearLayout(c) {
                         addView(c.column(c.label(a?.first.orEmpty(), 14f, Kit.regular, Kit.c.dim), v) { v.layoutParams = lp(MATCH, WRAP, t = dp(3)) }, lp(0, WRAP, 1f, r = dp(8)))
                     }
                 }, lp(MATCH, WRAP, t = dp(9)))
-                if (item.unit.isNotEmpty()) name.text = c.getString(R.string.in_unit, item.label, item.unit)
+                if (item.unit.isNotEmpty()) name.text = c.text(R.string.in_unit, item.label, item.unit)
             }
         }
         addView(top, lp(MATCH, WRAP))
@@ -146,7 +146,7 @@ class RowView(c: Context, item: Item) : LinearLayout(c) {
         if (worry) mark.imageTintList = ColorStateList.valueOf(Kit.c.of(i.level))
         badge?.show(i.kind)
         bar?.share = i.bar
-        top.contentDescription = "${i.label}: ${i.shown}" + if (i.kind == Kind.ESTIMATE) ", ${context.getString(R.string.tag_estimate)}" else ""
+        top.contentDescription = "${i.label}: ${i.shown}" + if (i.kind == Kind.ESTIMATE) ", ${context.text(R.string.tag_estimate)}" else ""
         chart?.let { it.fmt = i.fmt ?: it.fmt; it.invalidate() }
     }
 
@@ -164,7 +164,7 @@ class RowView(c: Context, item: Item) : LinearLayout(c) {
     fun toggle(on: Boolean = !isOpen) {
         if (on && more == null) context.details(item).let { (box, graph) -> more = box; chart = graph; addView(box, lp(MATCH, WRAP)) }
         more?.visibility = if (on) View.VISIBLE else View.GONE
-        if (android.os.Build.VERSION.SDK_INT >= 30) top.stateDescription = context.getString(if (on) R.string.expanded else R.string.collapsed)
+        if (android.os.Build.VERSION.SDK_INT >= 30) top.stateDescription = context.text(if (on) R.string.expanded else R.string.collapsed)
     }
 }
 
@@ -206,6 +206,6 @@ class FigureView(c: Context, size: Float, tagged: Boolean) : LinearLayout(c) {
         val key = "$text$color"
         if (key != last) { last = key; value.setTextColor(color); value.text = Kit.figure(text, if (color == Kit.c.ink) Kit.c.dim else color) }
         tag?.show(kind)
-        contentDescription = "$label: $text" + if (kind == Kind.ESTIMATE) ", ${context.getString(R.string.tag_estimate)}" else ""
+        contentDescription = "$label: $text" + if (kind == Kind.ESTIMATE) ", ${context.text(R.string.tag_estimate)}" else ""
     }
 }

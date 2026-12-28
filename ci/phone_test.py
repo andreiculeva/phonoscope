@@ -101,8 +101,8 @@ try:
 
     # The unlock, the way a computer does it
     fresh("unlock"); page("unlock", 1)
-    cmd = next(t for t in texts() if t.startswith("adb shell"))
-    sh(cmd.split('"')[1]); time.sleep(3); go("unlock", 2); page("unlocked"); expect("Unlocked")
+    for p in ("DUMP", "BATTERY_STATS", "PACKAGE_USAGE_STATS"): sh(f"pm grant {PKG} android.permission.{p}")
+    time.sleep(3); go("unlock", 2); page("unlocked"); expect("Unlocked")
     fresh("section:HEAT", 10); page("heat-unlocked", 1)
     fresh("section:BATTERY", 14); page("battery-unlocked", 2)
 
@@ -147,6 +147,19 @@ try:
     for level in (63, 62, 61): sh(f"dumpsys battery set level {level}"); time.sleep(12)
     expect("Estimate"); page("estimate"); go("section:BATTERY", 3); expect("Estimate"); page("estimate-battery", 1)
     sh("dumpsys battery reset")
+
+    # A tablet, lying down and standing up, turned round while the app is open
+    sh("cmd overlay disable com.android.internal.systemui.navbar.threebutton", check=False)
+    sh("wm size 2560x1600; wm density 320"); time.sleep(6)
+    fresh(None, 40); expect("Overview", "Battery", "Sensors"); still("tablet home"); page("tablet-home")
+    for x in ("BATTERY", "HEAT", "PROCESSOR", "SENSORS", "NETWORK", "SYSTEM", "CAMERA"): fresh(f"section:{x}", 14); page(f"tablet-{x.lower()}")
+    tap("Memory"); time.sleep(4); page("tablet-memory")
+    fresh("settings"); expect("Read the tablet every"); page("tablet-settings")
+    fresh("unlock"); page("tablet-unlock"); fresh("search", 8); sh("input text temp"); time.sleep(4); sh("input keyevent 4"); time.sleep(1); page("tablet-search")
+    sh("cmd uimode night yes"); sh(f"cmd locale set-app-locales {PKG} --locales it-IT", check=False); fresh(None, 45); page("tablet-home-dark")
+    sh("wm size 1600x2560"); time.sleep(12); page("tablet-upright"); sh("wm size 2560x1600"); time.sleep(10); page("tablet-back")
+    sh("wm size 2960x1848; wm density 320"); time.sleep(4); fresh("section:SYSTEM", 10); page("tablet-large")
+    sh("wm size reset; wm density reset"); sh("cmd uimode night no"); sh(f"cmd locale set-app-locales {PKG} --locales en-US", check=False); time.sleep(4)
 
     # Turned on its side
     sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); fresh(None, 8); page("landscape")

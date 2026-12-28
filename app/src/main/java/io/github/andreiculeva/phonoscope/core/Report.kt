@@ -13,14 +13,14 @@ object Report {
         append(DateFormat.getDateTimeInstance().format(Date())).append('\n')
         for (s in Section.entries) {
             val groups = data[s] ?: continue
-            append('\n').append(c.getString(s.title).uppercase()).append('\n')
+            append('\n').append(c.text(s.title).uppercase()).append('\n')
             for (g in groups) {
                 val shown = g.items.filter { !it.secret && it.ask == null }
                 if (shown.isEmpty()) continue
                 append('\n').append(g.title).append('\n')
-                for (i in shown) append("  ").append(i.label).append(": ").append(i.shown.replace("\n", ", ")).append(if (i.kind == Kind.ESTIMATE) " (${c.getString(R.string.estimate)})" else "").append('\n')
+                for (i in shown) append("  ").append(i.label).append(": ").append(i.shown.replace("\n", ", ")).append(if (i.kind == Kind.ESTIMATE) " (${c.text(R.string.estimate)})" else "").append('\n')
             }
         }
-        append('\n').append(c.getString(R.string.report_note)).append('\n')
+        append('\n').append(c.text(R.string.report_note)).append('\n')
     }
 }

@@ -13,7 +13,7 @@ class Out(val c: Context) {
     val groups = ArrayList<Group>()
     private var items = ArrayList<Item>()
 
-    fun group(title: Int, block: () -> Unit) = group(c.getString(title), block)
+    fun group(title: Int, block: () -> Unit) = group(c.text(title), block)
 
     fun group(title: String, block: () -> Unit) {
         items = ArrayList()
@@ -24,7 +24,7 @@ class Out(val c: Context) {
 
     /** Adds a line. The value is worked out inside, so that one that fails only loses its own line. */
     fun row(id: String, label: Int, note: Int = 0, secret: Boolean = false, est: Boolean = false, value: () -> String?) =
-        row(id, c.getString(label), if (note == 0) null else c.getString(note), secret, est, value)
+        row(id, c.text(label), if (note == 0) null else c.text(note), secret, est, value)
 
     fun row(id: String, label: String, note: String? = null, secret: Boolean = false, est: Boolean = false, value: () -> String?) {
         val v = safe(value)?.trim()
@@ -33,7 +33,7 @@ class Out(val c: Context) {
 
     /** Adds a value that is worth a graph. */
     fun num(id: String, label: Int, v: Float?, note: Int = 0, level: Level = Level.NONE, est: Boolean = false, bar: Float = Float.NaN, fmt: (Float) -> String) =
-        num(id, c.getString(label), v, if (note == 0) null else c.getString(note), level, est, bar, fmt)
+        num(id, c.text(label), v, if (note == 0) null else c.text(note), level, est, bar, fmt)
 
     fun num(id: String, label: String, v: Float?, note: String? = null, level: Level = Level.NONE, est: Boolean = false, bar: Float = Float.NaN, fmt: (Float) -> String) {
         if (v == null || v.isNaN() || v.isInfinite()) return
@@ -46,10 +46,10 @@ class Out(val c: Context) {
     fun add(item: Item) { items += item }
 
     fun ask(a: Ask) {
-        if (!a.granted(c)) items += Item("ask.${a.name}", c.getString(a.title), "", note = c.getString(a.why), ask = a)
+        if (!a.granted(c)) items += Item("ask.${a.name}", c.text(a.title), "", note = c.text(a.why), ask = a)
     }
 
-    fun yes(b: Boolean): String = c.getString(if (b) io.github.andreiculeva.phonoscope.R.string.yes else io.github.andreiculeva.phonoscope.R.string.no)
+    fun yes(b: Boolean): String = c.text(if (b) io.github.andreiculeva.phonoscope.R.string.yes else io.github.andreiculeva.phonoscope.R.string.no)
 }
 
 /**
@@ -91,5 +91,5 @@ abstract class Probe(val c: Context) {
     /** Forgets what is cached, after a permission changed. */
     open fun reset() { rest(); last = 0; groups = emptyList() }
 
-    protected fun s(id: Int, vararg a: Any): String = if (a.isEmpty()) c.getString(id) else c.getString(id, *a)
+    protected fun s(id: Int, vararg a: Any): String = if (a.isEmpty()) c.text(id) else c.text(id, *a)
 }

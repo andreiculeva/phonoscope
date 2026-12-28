@@ -87,6 +87,7 @@ object Engine {
             } else if (visible) {
                 briefs = briefs.mapValues { (s, old) -> if (s in active) safe { all.getValue(s).brief() } ?: old else old }
             }
+            if (v.signalDbm < 0) History.add("signal", now, v.signalDbm.toFloat())
             data = next; vitals = v
             if (posted.compareAndSet(false, true)) main.post { posted.set(false); listeners.forEach { it() } }
 

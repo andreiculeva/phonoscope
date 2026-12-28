@@ -10,7 +10,7 @@ class Diagnosis(val headline: String, val findings: List<Finding>) {
     companion object {
         fun of(c: Context, v: Vitals, patchMonths: Int): Diagnosis {
             val f = ArrayList<Finding>()
-            fun add(l: Level, s: Section, id: Int, vararg a: Any) { f += Finding(l, c.getString(id, *a), s) }
+            fun add(l: Level, s: Section, id: Int, vararg a: Any) { f += Finding(l, c.text(id, *a), s) }
             if (v.batteryTemp >= 45) add(Level.BAD, Section.HEAT, R.string.f_hot, Units.temp(v.batteryTemp))
             else if (v.batteryTemp >= 40) add(Level.WARN, Section.HEAT, R.string.f_warm, Units.temp(v.batteryTemp))
             else if (v.batteryTemp <= 3) add(Level.WARN, Section.HEAT, R.string.f_cold, Units.temp(v.batteryTemp))
@@ -22,8 +22,8 @@ class Diagnosis(val headline: String, val findings: List<Finding>) {
             if (patchMonths >= 12) add(Level.WARN, Section.SYSTEM, R.string.f_patch, patchMonths)
             f.sortByDescending { it.level }
             val headline = when {
-                v.batteryTemp.isNaN() -> c.getString(R.string.f_reading)
-                f.isEmpty() -> c.getString(if (v.charging) R.string.f_good_charging else R.string.f_good)
+                v.batteryTemp.isNaN() -> c.text(R.string.f_reading)
+                f.isEmpty() -> c.text(if (v.charging) R.string.f_good_charging else R.string.f_good)
                 else -> c.resources.getQuantityString(R.plurals.f_count, f.size, f.size)
             }
             return Diagnosis(headline, f)

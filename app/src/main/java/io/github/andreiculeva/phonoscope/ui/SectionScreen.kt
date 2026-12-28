@@ -14,16 +14,16 @@ class SectionScreen(a: MainActivity, private val section: Section, private var f
     override val route = "section:${section.name}"
     override val sections = setOf(section)
     private lateinit var head: LinearLayout
-    private lateinit var body: LinearLayout
+    private lateinit var body: Masonry
     private var keys: KeysView? = null
     private val rows = LinkedHashMap<String, RowView>()
     /** Every line this page has shown, in order. A line that was here once keeps its place. */
     private val seen = LinkedHashMap<String, ArrayList<Item>>()
 
-    override fun build(): View = page(bar(a.getString(section.title))) {
-        head = a.column(); body = a.column()
+    override fun build(): View = page(bar(a.text(section.title)), full = true) {
+        head = a.column(); body = Masonry(a, a.frame.columns)
         addView(head); addView(body)
-        addView(words(a.getString(R.string.press_hint)), lp(MATCH, WRAP, t = dp(20)))
+        addView(words(a.text(R.string.press_hint)), lp(MATCH, WRAP, t = dp(20)))
     }
 
     override fun update() {
@@ -65,10 +65,9 @@ class SectionScreen(a: MainActivity, private val section: Section, private var f
         body.removeAllViews(); rows.clear()
         for ((title, items) in seen) {
             if (items.isEmpty()) continue
-            body.addView(group(title))
-            body.addView(a.card {
+            body.addView(block(title, a.card {
                 for (i in items) line(if (i.ask != null) AskView(a, i) else RowView(a, i).also { r -> rows[i.id] = r; if (i.id in open) r.toggle(true) })
-            }, side())
+            }))
         }
     }
 }
@@ -87,7 +86,8 @@ class KeysView(private val a: MainActivity, val ids: List<String>) : LinearLayou
         background = rounded(Kit.c.card, dpf(16f)); clipToOutline = true
         setPadding(dp(8), dp(8), dp(8), dp(16))
         val tagged = ids.any { it.startsWith("battery.") }
-        for (two in ids.chunked(2)) addView(a.row {
+        val figuresBox = a.column()
+        for (two in ids.chunked(2)) figuresBox.addView(a.row {
             gravity = android.view.Gravity.BOTTOM
             for (k in 0 until 2) {
                 val id = two.getOrNull(k)
@@ -97,8 +97,15 @@ class KeysView(private val a: MainActivity, val ids: List<String>) : LinearLayou
                 if (!pair) f.setOnClickListener { select(id); update(now) }
             }
         })
-        addView(chart, lp(MATCH, WRAP, l = dp(8), t = dp(12), r = dp(8)))
-        addView(note, lp(MATCH, WRAP, l = dp(8), t = dp(12), r = dp(8)))
+        val noteAt = lp(MATCH, WRAP, l = dp(8), t = dp(12), r = dp(8))
+        if (a.frame.contentDp >= 700) {
+            // Side by side, so that the graph gets the width and nothing is pushed off the screen
+            figuresBox.addView(note, noteAt)
+            chart.plotDp = 210
+            addView(a.row(figuresBox, chart) { gravity = android.view.Gravity.TOP; figuresBox.layoutParams = lp(0, WRAP, 0.42f, r = dp(20)); chart.layoutParams = lp(0, WRAP, 0.58f, t = dp(10), r = dp(8)) }, lp(MATCH, WRAP))
+        } else {
+            addView(figuresBox); addView(chart, lp(MATCH, WRAP, l = dp(8), t = dp(12), r = dp(8))); addView(note, noteAt)
+        }
         if (pair) chart.ids = ids
     }
 

@@ -134,3 +134,34 @@ class RingTest {
         assertEquals(3, r.copy(45, t, v)); assertEquals(listOf(4f, 5f, 6f), v.take(3))
     }
 }
+
+class BodyTest {
+    private fun judge(traits: String = "default", special: Boolean = false, battery: Boolean = true, folds: Boolean = false, calls: Boolean = true, dp: Float = 411f) = Body.judge(traits, special, battery, folds, calls, dp)
+
+    @Test fun `each by its name`() {
+        assertEquals(Body.PHONE, judge()); assertEquals(Body.PHONE, judge("phone"))
+        assertEquals(Body.TABLET, judge("tablet", calls = false, dp = 800f)); assertEquals(Body.TABLET, judge("tablet", dp = 580f)); assertEquals(Body.TABLET, judge(calls = false, dp = 800f))
+        // Open or closed, a folding phone is a phone
+        assertEquals(Body.PHONE, judge(folds = true, dp = 700f))
+        // A car stereo has a big screen and no battery
+        assertEquals(Body.DEVICE, judge(battery = false, calls = false, dp = 600f)); assertEquals(Body.DEVICE, judge(special = true)); assertEquals(Body.DEVICE, judge(calls = false))
+    }
+
+    @Test fun `names fit into sentences`() {
+        assertEquals("Il tuo tablet sta bene.", Body.name("Il tuo {d} sta bene.", "tablet", "tablet"))
+        assertEquals("Dispositivo e Android", Body.name("{D} e Android", "dispositivo", "dispositivi"))
+        assertEquals("Phones with two batteries, on this phone", Body.name("{Ds} with two batteries, on this {d}", "phone", "phones"))
+    }
+}
+
+class FrameTest {
+    private fun of(w: Int, h: Int) = io.github.andreiculeva.phonoscope.ui.Frame.of(w, h)
+
+    @Test fun `room decides`() {
+        assertEquals(false to 1, of(411, 860).let { it.sidebar to it.columns }) // phone
+        assertEquals(false to 2, of(860, 380).let { it.sidebar to it.columns }) // phone on its side
+        assertEquals(false to 2, of(800, 1200).let { it.sidebar to it.columns }) // tablet upright
+        assertEquals(true to 2, of(1280, 760).let { it.sidebar to it.columns }) // tablet on its side
+        assertEquals(true to 3, of(1480, 880).let { it.sidebar to it.columns }) // very large tablet
+    }
+}

@@ -17,6 +17,7 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -24,7 +25,11 @@ import io.github.andreiculeva.phonoscope.core.*
 import io.github.andreiculeva.phonoscope.ui.*
 
 class MainActivity : Activity() {
+    private lateinit var root: LinearLayout
     private lateinit var host: FrameLayout
+    private var sidebar: Sidebar? = null
+    lateinit var frame: Frame
+        private set
     private val stack = ArrayList<Screen>()
     private val tick: () -> Unit = { stack.lastOrNull()?.update() }
     private var back: OnBackInvokedCallback? = null
@@ -49,7 +54,7 @@ class MainActivity : Activity() {
         if (language != lastLanguage) { lastLanguage = language; Engine.context(applicationContext) }
         if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
         else @Suppress("DEPRECATION") { window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION }
-        host = FrameLayout(this).apply {
+        root = LinearLayout(this).apply {
             setBackgroundColor(Kit.c.ground)
             setOnApplyWindowInsetsListener { v, i ->
                 @Suppress("DEPRECATION")
@@ -58,11 +63,28 @@ class MainActivity : Activity() {
                 i
             }
         }
-        setContentView(host)
-        val routes = state?.getStringArrayList("routes") ?: listOfNotNull("home", intent.getStringExtra(ROUTE))
+        setContentView(root)
+        fill(state?.getStringArrayList("routes") ?: listOfNotNull("home", intent.getStringExtra(ROUTE)))
+    }
+
+    /** Divides the window and opens the pages in it. */
+    private fun fill(routes: List<String>) {
+        frame = Frame.of(resources.configuration)
+        root.removeAllViews(); stack.clear()
+        sidebar = if (frame.sidebar) Sidebar(this).also { root.addView(it, lp(dp(Frame.SIDE_DP), MATCH)) } else null
+        host = FrameLayout(this)
+        root.addView(host, lp(0, MATCH, 1f))
         for (r in routes) add(screen(r) ?: continue)
         if (stack.isEmpty()) add(HomeScreen(this))
         settle()
+    }
+
+    /** Turned round, folded open or put beside another app: the same pages, laid out for the new room. */
+    override fun onConfigurationChanged(c: Configuration) {
+        super.onConfigurationChanged(c)
+        if (Frame.of(resources.configuration) == frame) return
+        stack.lastOrNull()?.leave()
+        fill(stack.map { it.route })
     }
 
     private fun screen(r: String): Screen? = when {
@@ -98,6 +120,7 @@ class MainActivity : Activity() {
             if (stack.size > 1 && back == null) back = OnBackInvokedCallback { pop() }.also { onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, it) }
             else if (stack.size == 1) back?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it); back = null }
         }
+        sidebar?.select(stack.last { it.listed }.route)
         if (awake) watch()
         stack.last().update()
     }
@@ -110,8 +133,18 @@ class MainActivity : Activity() {
         val below = stack.last().view
         add(s); settle()
         below.visibility = View.VISIBLE
-        s.view.translationX = host.width * 0.12f; s.view.alpha = 0f
+        s.view.translationX = minOf(host.width * 0.12f, dpf(48f)); s.view.alpha = 0f
         s.view.animate().translationX(0f).alpha(1f).setDuration(180).setInterpolator(DecelerateInterpolator(1.6f)).withEndAction { if (stack.lastOrNull() === s) below.visibility = View.GONE }
+    }
+
+    /** Opens a page from the list at the side. Back leads home from there, however many were opened before. */
+    fun go(s: Screen) {
+        if (stack.last().route == s.route) return
+        stack.last().leave()
+        while (stack.size > 1) host.removeView(stack.removeAt(stack.lastIndex).view)
+        if (s.route != stack[0].route) add(s)
+        settle()
+        stack.last().view.apply { alpha = 0.3f; animate().alpha(1f).setDuration(120) }
     }
 
     /** Goes to a section, unless it is already the page on top. */
@@ -121,7 +154,7 @@ class MainActivity : Activity() {
         if (stack.size < 2) { finish(); return }
         val s = stack.removeAt(stack.lastIndex)
         s.leave(); settle()
-        s.view.animate().translationX(host.width * 0.12f).alpha(0f).setDuration(140).withEndAction { host.removeView(s.view) }
+        s.view.animate().translationX(minOf(host.width * 0.12f, dpf(48f))).alpha(0f).setDuration(140).withEndAction { host.removeView(s.view) }
     }
 
     @SuppressLint("GestureBackNavigation")

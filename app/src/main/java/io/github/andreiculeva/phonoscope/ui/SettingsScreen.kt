@@ -18,38 +18,36 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
     private lateinit var live: Switch
     private var shape = ""
 
-    override fun build(): View = page(bar(a.getString(R.string.settings))) {
-        addView(a.card {
+    override fun build(): View = page(bar(a.text(R.string.settings)), full = true) {
+        val blocks = Masonry(a, minOf(2, a.frame.columns))
+        blocks.addView(block(null, a.card {
             val point = java.text.DecimalFormatSymbols.getInstance().decimalSeparator
             choice(this, R.string.set_refresh, listOf(500L to "0${point}5 s", 1000L to "1 s", 2000L to "2 s", 5000L to "5 s"), Settings.interval) { Settings.interval = it }
             choice(this, R.string.set_unit, listOf(false to "°C", true to "°F"), Settings.fahrenheit) { Settings.fahrenheit = it }
-            choice(this, R.string.set_look, listOf(0 to a.getString(R.string.look_auto), 1 to a.getString(R.string.look_light), 2 to a.getString(R.string.look_dark)), Settings.look) { Settings.look = it; a.lookChanged() }
+            choice(this, R.string.set_look, listOf(0 to a.text(R.string.look_auto), 1 to a.text(R.string.look_light), 2 to a.text(R.string.look_dark)), Settings.look) { Settings.look = it; a.lookChanged() }
             setPadding(0, 0, 0, dp(16))
-        }, side())
-        addView(a.card {
+        }))
+        blocks.addView(block(null, a.card {
             live = toggle(this, R.string.set_live, R.string.set_live_why, MonitorService.running) { on -> if (on) a.startMonitor() else MonitorService.stop(a) }
             toggle(this, R.string.set_awake, R.string.set_awake_why, Settings.awake) { Settings.awake = it; a.applyAwake() }
-        }, side())
-
-        addView(group(a.getString(R.string.set_more)))
-        asks = a.card(); addView(asks, side())
-
-        addView(group(a.getString(R.string.set_report)))
-        addView(note(R.string.set_report_why, a.button(R.string.share) { a.shareReport() }), side())
-
-        addView(group(a.getString(R.string.set_about)))
-        addView(note(R.string.about, a.button(R.string.source) { a.open(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/andreiculeva/phonoscope"))) }), side())
-        addView(words(a.getString(R.string.credits)))
+        }))
+        asks = a.card()
+        blocks.addView(block(a.text(R.string.set_more), asks))
+        blocks.addView(block(a.text(R.string.set_report), note(R.string.set_report_why, a.button(R.string.share) { a.shareReport() })))
+        blocks.addView(block(a.text(R.string.set_about), note(R.string.about, a.button(R.string.source) { a.open(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/andreiculeva/phonoscope"))) }).apply {
+            addView(a.label(a.text(R.string.credits), 14f, Kit.regular, Kit.c.dim).apply { setLineSpacing(0f, 1.3f) }, lp(MATCH, WRAP, t = dp(14)))
+        }))
+        addView(blocks, lp(MATCH, WRAP))
     }
 
     private fun note(text: Int, button: View) = a.card {
         setPadding(dp(16), dp(16), dp(16), dp(16))
-        addView(a.label(a.getString(text, BuildConfig.VERSION_NAME), 15f, Kit.regular, Kit.c.dim).apply { setLineSpacing(0f, 1.3f) })
+        addView(a.label(a.text(text, BuildConfig.VERSION_NAME), 15f, Kit.regular, Kit.c.dim).apply { setLineSpacing(0f, 1.3f) })
         addView(button, lp(WRAP, WRAP, t = dp(12)))
     }
 
     private fun <T> choice(to: LinearLayout, title: Int, options: List<Pair<T, String>>, now: T, set: (T) -> Unit) {
-        to.addView(a.label(a.getString(title), 16f).apply { setPadding(a.dp(16), a.dp(16), a.dp(16), a.dp(10)) })
+        to.addView(a.label(a.text(title), 16f).apply { setPadding(a.dp(16), a.dp(16), a.dp(16), a.dp(10)) })
         val cells = ArrayList<View>()
         to.addView(a.row {
             background = rounded(Kit.c.ground, dpf(10f))
@@ -73,10 +71,10 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
             val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
             thumbTintList = android.content.res.ColorStateList(states, intArrayOf(Kit.c.accent, Kit.c.dim))
             trackTintList = android.content.res.ColorStateList(states, intArrayOf(Kit.c.accent and 0xFFFFFF or 0x66000000, Kit.c.dim and 0xFFFFFF or 0x55000000))
-            contentDescription = a.getString(title)
+            contentDescription = a.text(title)
             setOnCheckedChangeListener { _, v -> set(v) }
         }
-        to.line(a.row(a.column(a.label(a.getString(title), 16f), a.label(a.getString(why), 14.5f, Kit.regular, Kit.c.dim).apply { setPadding(0, dp(4), 0, 0); setLineSpacing(0f, 1.25f) }), s) {
+        to.line(a.row(a.column(a.label(a.text(title), 16f), a.label(a.text(why), 14.5f, Kit.regular, Kit.c.dim).apply { setPadding(0, dp(4), 0, 0); setLineSpacing(0f, 1.25f) }), s) {
             getChildAt(0).layoutParams = lp(0, WRAP, 1f, r = dp(16))
             setPadding(dp(16), dp(14), dp(16), dp(14)); background = rippled()
             setOnClickListener { s.toggle() }
@@ -95,9 +93,9 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
             val on = k.granted(a)
             asks.line(a.row {
                 addView(a.icon(if (on) R.drawable.ic_check else R.drawable.ic_lock, if (on) Kit.c.accent else Kit.c.dim), lp(dp(24), dp(24), r = dp(16)))
-                addView(a.column(a.label(a.getString(k.title), 16f), a.label(a.getString(k.why), 14.5f, Kit.regular, Kit.c.dim).apply { setPadding(0, dp(4), 0, 0); setLineSpacing(0f, 1.25f) }), lp(0, WRAP, 1f))
+                addView(a.column(a.label(a.text(k.title), 16f), a.label(a.text(k.why), 14.5f, Kit.regular, Kit.c.dim).apply { setPadding(0, dp(4), 0, 0); setLineSpacing(0f, 1.25f) }), lp(0, WRAP, 1f))
                 setPadding(dp(16), dp(13), dp(16), dp(13)); minimumHeight = dp(56)
-                contentDescription = a.getString(k.title) + ", " + a.getString(if (on) R.string.allowed else R.string.not_allowed)
+                contentDescription = a.text(k.title) + ", " + a.text(if (on) R.string.allowed else R.string.not_allowed)
                 if (!on || k == Ask.UNLOCK) { background = rippled(); accessibilityDelegate = AsButton; setOnClickListener { a.ask(k) } }
             })
         }

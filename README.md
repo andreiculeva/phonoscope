@@ -1,6 +1,6 @@
 # Phonoscope
 
-A stethoscope for your Android phone. It shows everything the phone knows about itself, live.
+A stethoscope for your Android phone or tablet. It shows everything the device knows about itself, live. On a big screen every page is listed at the side and the readings spread over several columns.
 
 **[Download the latest APK](../../releases/latest)** (Android 10 or newer)
 

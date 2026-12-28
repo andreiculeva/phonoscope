@@ -13,6 +13,7 @@ import android.view.ViewConfiguration
 import io.github.andreiculeva.phonoscope.R
 import io.github.andreiculeva.phonoscope.core.History
 import io.github.andreiculeva.phonoscope.core.Units
+import io.github.andreiculeva.phonoscope.core.text
 import kotlin.math.*
 
 /** The last two minutes of one value, or of two that share a scale. An estimate is drawn dashed. */
@@ -41,7 +42,10 @@ class ChartView(c: Context) : View(c) {
 
     init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
 
-    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), dp(118) + context.sp(20f))
+    /** Height of the plot, unless the place it is in decides. */
+    var plotDp = 118
+
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else dp(plotDp) + context.sp(20f))
 
     /** Values that count from nothing keep zero in view, and none spans so little that noise looks like news. */
     private fun rules(id: String): Pair<Boolean, Float> = when (id) {
@@ -53,7 +57,7 @@ class ChartView(c: Context) : View(c) {
         "battery.voltage" -> false to 0.1f
         "memory.used", "memory.available" -> false to 2.5e8f
         "disk.used", "disk.free" -> false to 1e9f
-        "mobile.dbm", "wifi.rssi" -> false to 15f
+        "mobile.dbm", "wifi.rssi", "signal" -> false to 15f
         else -> (id.startsWith("cpu.")) to (if (id.startsWith("cpu.")) 1000f else 0f)
     }
 
@@ -87,9 +91,9 @@ class ChartView(c: Context) : View(c) {
         val w = width - gutter; val h0 = dpf(8f); val h = height - context.sp(20f).toFloat() - dpf(4f)
         fun x(t: Long) = (w - dpf(5f)) * (t - from) / WINDOW
         text.color = c.dim; text.textAlign = Paint.Align.LEFT
-        cv.drawText(context.getString(R.string.minutes_ago), 0f, height - dpf(3f), text)
+        cv.drawText(context.text(R.string.minutes_ago), 0f, height - dpf(3f), text)
         text.textAlign = Paint.Align.RIGHT
-        cv.drawText(context.getString(R.string.now), w, height - dpf(3f), text)
+        cv.drawText(context.text(R.string.now), w, height - dpf(3f), text)
         p.style = Paint.Style.STROKE; p.strokeWidth = max(1f, dpf(1f)); p.color = c.line; p.pathEffect = null
         if (lo > hi) { cv.drawLine(0f, h, w, h, p); return }
         scale(lo, hi)
@@ -124,7 +128,7 @@ class ChartView(c: Context) : View(c) {
         val hits = ids.indices.mapNotNull { k -> (0 until counts[k]).minByOrNull { abs(stamps[k][it] - at) }?.let { k to it } }
         for ((k, i) in hits) { stamp = stamps[k][i]; lines += (names.getOrNull(k)?.let { "$it " } ?: "") + (if (estimate) "≈ " else "") + fmt(values[k][i]) }
         if (hits.isEmpty()) return
-        lines += context.getString(R.string.ago, Units.span(now - stamp))
+        lines += context.text(R.string.ago, Units.span(now - stamp))
         val cx = x(stamp).coerceIn(0f, w)
         p.style = Paint.Style.FILL; p.color = Kit.c.ink
         cv.drawRect(cx - dpf(0.5f), 0f, cx + dpf(0.5f), h, p)
@@ -139,6 +143,7 @@ class ChartView(c: Context) : View(c) {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (!isEnabled) return false // A graph that is part of a button leaves the touch to it
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y; finger = e.x }
             MotionEvent.ACTION_MOVE -> { finger = e.x; if (abs(e.x - downX) > slop && abs(e.x - downX) > abs(e.y - downY)) parent.requestDisallowInterceptTouchEvent(true) }

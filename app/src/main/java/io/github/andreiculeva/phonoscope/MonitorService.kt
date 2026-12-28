@@ -26,7 +26,7 @@ class MonitorService : Service() {
     override fun onCreate() {
         super.onCreate()
         Settings.init(this); Engine.init(this); Kit.init(this)
-        getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.set_live), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+        getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CHANNEL, text(R.string.set_live), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
         Engine.listen(tick)
         registerReceiver(screen, IntentFilter().apply { addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON) })
     }
@@ -54,20 +54,20 @@ class MonitorService : Service() {
     private fun build(): Notification {
         val v = Engine.vitals
         val temp = v.batteryTemp
-        val est = if (v.power == PowerSource.ESTIMATED) " (${getString(R.string.estimate)})" else ""
-        val watts = if (v.watts.isNaN()) null else getString(if (v.watts > 0) R.string.live_in else R.string.live_out, (if (est.isEmpty()) "" else "≈ ") + Units.watts(v.watts)) + est
-        val title = listOfNotNull(if (temp.isNaN()) null else Units.temp(temp), watts).joinToString(", ").ifEmpty { getString(R.string.f_reading) }
+        val est = if (v.power == PowerSource.ESTIMATED) " (${text(R.string.estimate)})" else ""
+        val watts = if (v.watts.isNaN()) null else text(if (v.watts > 0) R.string.live_in else R.string.live_out, (if (est.isEmpty()) "" else "≈ ") + Units.watts(v.watts)) + est
+        val title = listOfNotNull(if (temp.isNaN()) null else Units.temp(temp), watts).joinToString(", ").ifEmpty { text(R.string.f_reading) }
         val text = listOfNotNull(
-            if (v.level.isNaN()) null else getString(R.string.live_battery, Units.percent(v.level)),
-            if (v.cpuGhz.isNaN()) null else getString(R.string.live_cpu, Units.ghz(v.cpuGhz)),
-            if (v.hottest.isNaN() || v.hottest <= temp) null else getString(R.string.live_hottest, Units.temp(v.hottest), v.hottestName),
+            if (v.level.isNaN()) null else text(R.string.live_battery, Units.percent(v.level)),
+            if (v.cpuGhz.isNaN()) null else text(R.string.live_cpu, Units.ghz(v.cpuGhz)),
+            if (v.hottest.isNaN() || v.hottest <= temp) null else text(R.string.live_hottest, Units.temp(v.hottest), v.hottestName),
         ).joinToString(", ")
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(this, 1, Intent(this, MonitorService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL).setSmallIcon(if (temp.isNaN()) Icon.createWithResource(this, R.drawable.ic_heat) else number(temp))
             .setContentTitle(title).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text)).setContentIntent(open).setOnlyAlertOnce(true).setOngoing(true).setShowWhen(false)
             .setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC)
-            .addAction(Notification.Action.Builder(null as Icon?, getString(R.string.stop), stop).build()).apply { if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE) }
+            .addAction(Notification.Action.Builder(null as Icon?, text(R.string.stop), stop).build()).apply { if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE) }
             .build()
     }
 
