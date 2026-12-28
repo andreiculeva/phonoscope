@@ -152,6 +152,8 @@ def tablet():
     sh("cmd overlay disable com.android.internal.systemui.navbar.threebutton", check=False)
     sh("wm size 2560x1600; wm density 320"); time.sleep(6)
     fresh(None, 40); expect("Overview", "Battery", "Sensors"); still("tablet home"); page("tablet-home")
+    # Every page of the list fits without scrolling
+    expect("Tablet and Android")
     for x in ("BATTERY", "HEAT", "PROCESSOR", "SENSORS", "NETWORK", "SYSTEM", "CAMERA"): fresh(f"section:{x}", 14); page(f"tablet-{x.lower()}")
     tap("Memory"); time.sleep(4); page("tablet-memory")
     fresh("settings"); expect("Read the tablet every"); page("tablet-settings")

@@ -99,19 +99,28 @@ fun Context.label(text: CharSequence, size: Float, face: Typeface = Kit.regular,
  */
 @SuppressLint("ViewConstructor")
 class Fit(c: Context, private val base: Float, face: Typeface, color: Int = Kit.c.ink) : TextView(c) {
-    private var scale = 1f
+    /**
+     * How much smaller it has to be for each width it was offered. A layout tries several before it
+     * settles, and what one of them needed says nothing about the others.
+     */
+    private val scales = android.util.SparseArray<Float>()
+    private var applied = 1f
     init {
         typeface = face; setTextColor(color); includeFontPadding = false; fontFeatureSettings = "tnum"
         setSingleLine(); ellipsize = null; setHorizontallyScrolling(false); textSize = base
     }
     override fun onMeasure(w: Int, h: Int) {
-        if (MeasureSpec.getMode(w) != MeasureSpec.UNSPECIFIED) {
-            val room = MeasureSpec.getSize(w) - paddingLeft - paddingRight
-            var tries = 0
-            while (room > 0 && scale > 0.5f && tries++ < 20 && Layout.getDesiredWidth(text, paint) > room) { scale -= 0.04f; setTextSize(TypedValue.COMPLEX_UNIT_SP, base * scale) }
-        }
+        val room = MeasureSpec.getSize(w) - paddingLeft - paddingRight
+        var scale = 1f
+        if (MeasureSpec.getMode(w) != MeasureSpec.UNSPECIFIED && room > 0) {
+            scale = scales.get(room, 1f)
+            apply(scale)
+            while (scale > 0.5f && Layout.getDesiredWidth(text, paint) > room) { scale -= 0.04f; apply(scale) }
+            scales.put(room, scale)
+        } else apply(scale)
         super.onMeasure(w, h)
     }
+    private fun apply(scale: Float) { if (scale != applied) { applied = scale; setTextSize(TypedValue.COMPLEX_UNIT_SP, base * scale) } }
     /** The line keeps the height of its full size, so that shrinking moves nothing. */
     override fun getSuggestedMinimumHeight() = context.sp(base * 1.2f)
 }

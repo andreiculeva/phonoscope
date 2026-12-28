@@ -193,6 +193,7 @@ class Part(c: Context, val section: Section?, barred: Boolean = true, graph: Boo
     }
 
     fun plot(ids: List<String>, items: List<Item?>, fmt: ((Float) -> String)? = null) = chart?.run {
+        visibility = if (ids.any { History.ring(it).size() > 0 }) View.VISIBLE else View.INVISIBLE
         this.ids = ids
         names = if (ids.size > 1) items.map { it?.label.orEmpty() } else emptyList()
         (fmt ?: items.firstNotNullOfOrNull { it?.fmt })?.let { this.fmt = it }

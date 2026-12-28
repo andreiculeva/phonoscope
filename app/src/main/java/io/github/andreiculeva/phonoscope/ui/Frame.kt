@@ -101,7 +101,7 @@ class Sidebar(private val a: MainActivity) : LinearLayout(a) {
         val image = a.icon(icon, Kit.c.dim); val name = a.label(a.text(title), 16f)
         val row = a.row(image, name) {
             image.layoutParams = lp(dp(24), dp(24), r = dp(14)); name.layoutParams = lp(0, WRAP, 1f)
-            setPadding(dp(12), dp(10), dp(12), dp(10)); minimumHeight = dp(46)
+            setPadding(dp(12), dp(8), dp(12), dp(8)); minimumHeight = dp(42)
             accessibilityDelegate = AsButton
             setOnClickListener { a.go(page()) }
         }
