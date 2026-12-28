@@ -6,6 +6,8 @@ A stethoscope for your Android phone or tablet. It shows everything the device k
 
 <img src="docs/home.png" width="270" alt="Home page: battery at 78%, discharging at 4.50 W, measured"> <img src="docs/battery.png" width="270" alt="Battery page with a graph of the last two minutes"> <img src="docs/dark.png" width="270" alt="Dark look, warning that the battery is hot">
 
+<img src="docs/tablet.png" width="826" alt="On a tablet: all pages listed at the side, battery and live graphs beside them">
+
 Pictures from an emulator, which makes up some of its values.
 
 ## What it shows
