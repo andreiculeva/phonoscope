@@ -1,0 +1,63 @@
+name: Unlock scripts
+
+on:
+  push:
+    paths: ["unlock/**", ".github/workflows/unlock.yml"]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # Without adb: the real download from Google, its signature, and nothing plugged in
+      - name: Nothing plugged in
+        shell: powershell
+        run: |
+          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'adb.exe')) }) -join ';'
+          $env:PHONOSCOPE_WAIT = '5'
+          $out = (& { Get-Content -Raw unlock/unlock.ps1 | Invoke-Expression }) *>&1 | Out-String
+          $out
+          if (-not (Test-Path "$env:LOCALAPPDATA\Phonoscope\platform-tools\adb.exe")) { throw 'adb was not downloaded' }
+          if ($out -notmatch 'Nessun dispositivo') { throw 'wrong ending' }
+      # A pretend adb with two devices: it first asks for approval, and one of them lacks the app
+      - name: Pretend devices
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory fake | Out-Null
+          $code = @'
+          using System; using System.IO;
+          class P { static int Main(string[] a) {
+            string s = string.Join(" ", a); string f = Path.Combine(Path.GetTempPath(), "fake-adb.txt"); File.AppendAllText(f, s + "\n"); string log = File.ReadAllText(f);
+            bool tab = s.StartsWith("-s TAB");
+            if (s == "start-server") Console.Error.WriteLine("* daemon started successfully");
+            else if (s == "devices") { int n = log.Split(new[]{"devices\n"}, StringSplitOptions.None).Length - 1; Console.WriteLine("List of devices attached"); Console.WriteLine("R5CX\t" + (n < 3 ? "unauthorized" : "device")); if (n >= 3) Console.WriteLine("TAB\tdevice"); }
+            else if (s.Contains("pm path")) { if (!tab) Console.WriteLine("package:/data/app/base.apk"); }
+            else if (s.Contains("getprop")) Console.WriteLine(tab ? "SM-X910" : "SM-S928B");
+            else if (s.Contains("dumpsys package")) foreach (string p in new[]{"DUMP","BATTERY_STATS","PACKAGE_USAGE_STATS"}) Console.WriteLine("      android.permission." + p + ": granted=" + (log.Contains("pm grant io.github.andreiculeva.phonoscope android.permission." + p) ? "true" : "false"));
+            return 0; } }
+          '@
+          Add-Type -TypeDefinition $code -OutputAssembly fake\adb.exe -OutputType ConsoleApplication
+          $env:PATH = "$pwd\fake;$env:PATH"
+          $out = (& { Get-Content -Raw unlock/unlock.ps1 | Invoke-Expression }) *>&1 | Out-String
+          $out
+          foreach ($w in 'accetta', 'SM-S928B: Phonoscope . sbloccato', 'SM-X910: Phonoscope non', 'Fatto') { if ($out -notmatch $w) { throw "missing: $w" } }
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release download -p 'Phonoscope-*.apk' -D apk
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash ci/unlock_test.sh
