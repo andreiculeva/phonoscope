@@ -3,6 +3,7 @@ import glob, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 APK, OUT = glob.glob(sys.argv[1])[0], sys.argv[2]
+TABLET = sys.argv[3:] == ["tablet"]
 PKG = "io.github.andreiculeva.phonoscope"
 SECTIONS = "BATTERY HEAT PROCESSOR MEMORY STORAGE NETWORK MOBILE SENSORS DISPLAY CAMERA SOUND BLUETOOTH LOCATION SYSTEM".split()
 os.makedirs(OUT, exist_ok=True)
@@ -80,12 +81,7 @@ def page(name, scrolls=0):
     for k in range(scrolls): swipe(); shot(f"{name}-{k + 2}")
     healthy(name)
 
-try:
-    adb("install", "-r", APK)
-    adb("logcat", "-c", check=False)
-    sh("settings put system screen_off_timeout 1800000"); sh("cmd uimode night no", check=False)
-    sh("dumpsys battery unplug; dumpsys battery set level 78; dumpsys battery set temp 314", check=False)
-
+def phone():
     sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(25)
     expect("Phonoscope", "Discharging", "Measured", "Processor", "Storage"); still("home"); page("home", 1)
 
@@ -148,6 +144,10 @@ try:
     expect("Estimate"); page("estimate"); go("section:BATTERY", 3); expect("Estimate"); page("estimate-battery", 1)
     sh("dumpsys battery reset")
 
+    # Turned on its side
+    sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); fresh(None, 8); page("landscape")
+
+def tablet():
     # A tablet, lying down and standing up, turned round while the app is open
     sh("cmd overlay disable com.android.internal.systemui.navbar.threebutton", check=False)
     sh("wm size 2560x1600; wm density 320"); time.sleep(6)
@@ -161,8 +161,13 @@ try:
     sh("wm size 2960x1848; wm density 320"); time.sleep(4); fresh("section:SYSTEM", 10); page("tablet-large")
     sh("wm size reset; wm density reset"); sh("cmd uimode night no"); sh(f"cmd locale set-app-locales {PKG} --locales en-US", check=False); time.sleep(4)
 
-    # Turned on its side
-    sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); fresh(None, 8); page("landscape")
+try:
+    adb("install", "-r", APK)
+    adb("logcat", "-c", check=False)
+    sh("settings put system screen_off_timeout 1800000"); sh("cmd uimode night no", check=False)
+    sh("dumpsys battery unplug; dumpsys battery set level 78; dumpsys battery set temp 314", check=False)
+
+    tablet() if TABLET else phone()
 except Exception as e:
     problems.append(repr(e))
     try: shot("failure"); open(f"{OUT}/logcat.txt", "w").write(adb("logcat", "-d", "-t", "3000", check=False))
