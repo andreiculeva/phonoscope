@@ -26,13 +26,27 @@ Phones that report their battery current get a measured figure: current times vo
 
 ## The unlock
 
-Android shows apps the battery's temperature and hides most of the others. A computer can lift that, once:
+Android shows apps the battery's temperature and hides most of the others. A computer can lift that, once. Turn on USB debugging, connect the phone or tablet, and paste one line:
+
+Windows, in PowerShell:
+
+```
+irm https://raw.githubusercontent.com/andreiculeva/phonoscope/main/unlock/unlock.ps1 | iex
+```
+
+Linux or macOS, in a terminal:
+
+```
+curl -fsSL https://raw.githubusercontent.com/andreiculeva/phonoscope/main/unlock/unlock.sh | bash
+```
+
+It gets adb from Google if the computer has none, waits for the device, grants three permissions and checks that they were accepted. It needs no root and lasts until the app is uninstalled. Everything else in the app works without it.
+
+With adb at hand, this does the same:
 
 ```
 adb shell "pm grant io.github.andreiculeva.phonoscope android.permission.DUMP; pm grant io.github.andreiculeva.phonoscope android.permission.BATTERY_STATS; pm grant io.github.andreiculeva.phonoscope android.permission.PACKAGE_USAGE_STATS"
 ```
-
-It needs no root and lasts until the app is uninstalled. The app explains the steps, and everything else works without it.
 
 ## Privacy
 
